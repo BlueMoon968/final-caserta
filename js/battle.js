@@ -358,7 +358,7 @@ class Battle{
     for(const a of this.anims){ const f=Math.min(3,a.t>>2); c.drawImage(a.sheet,f*32,0,32,32,Math.round(a.x-16),Math.round(a.y-16),32,32); }
     for(const p of this.parts){ c.fillStyle=p.c; const s=p.type==='boom'?2:1; c.fillRect(p.x|0,p.y|0,s,s); if(p.type==='thunder'&&p.t<6){ c.fillRect(p.x|0,0,1,p.y|0); } }
     // numeri
-    for(const p of this.pops){ const by=p.t<10?-Math.sin(p.t/10*Math.PI)*8:0; const w=Font.width(p.val); Font.draw(c,p.val,Math.round(p.x-w/2),Math.round(p.y+by-p.t*.1),p.col); }
+    for(const p of this.pops){ const by=p.t<10?-Math.sin(p.t/10*Math.PI)*8:0; const w=Font.width(p.val); Font.draw(c,p.val,Math.max(2,Math.min(W-2-w,Math.round(p.x-w/2))),Math.round(p.y+by-p.t*.1),p.col); }
     // nome azione
     if(this.msg){ const w=Math.min(248,Font.width(Font.strip(this.msg))+16); FC.drawWin(c,(W-w)>>1,4,w,18); Font.draw(c,this.msg,((W-w)>>1)+8,8,'w'); }
     this.drawPanel(c);
@@ -396,7 +396,7 @@ class Battle{
       vis.forEach((id,i)=>{ Font.draw(c,D.ITEMS[id].name,58,BH-h+56+i*11,'w'); Font.draw(c,'x'+FC.G.items[id],226,BH-h+56+i*11,'w'); }); FC.drawHand(c,44,BH-h+56+(m.i-start)*11); Font.draw(c,D.ITEMS[L[m.i]].desc,48,BH-h+56+vis.length*11+2,'y'); }
     if(m.level==='target'){ const T=m.tg; const list=T.multi?T.list:[T.list[T.i]];
       for(const t of list){ if(!t) continue; if(t.side==='e') FC.drawHand(c,Math.max(0,t.x-12),t.cy-4); else FC.drawHand(c,t.x-14,t.y+14); }
-      const t=T.list[T.i]; if(t&&!T.multi&&t.side==='e'){ FC.drawWin(c,0,BH-20,120,20); Font.draw(c,t.name,6,BH-15,'w'); } }
+      const t=T.list[T.i]; if(t&&!T.multi&&t.side==='e'){ { const tw=Math.min(W,Math.max(120,Font.width(t.name)+14)); FC.drawWin(c,0,BH-20,tw,20); Font.draw(c,t.name,6,BH-15,'w'); } } }
   }
 }
 FC.battle=(o)=>new Promise(r=>{ FC.push(new Battle(o,r)); });

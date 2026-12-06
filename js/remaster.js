@@ -227,7 +227,7 @@ FC.drawBattlePose=(c,img,ox,oy)=>{ const ax=img.ax!=null?img.ax:15, ay=img.ay!=n
 const WINFILL={blue:['#2c48b8','#1a2c8c','#0c1660'],purple:['#7040b0','#4c2488','#28104e'],dark:['#303048','#1c1c30','#0c0c18'],red:['#b04040','#802020','#480c0c'],gold:['#a88028','#705414','#382808']};
 function installUI(){
   const slices={blue:RM.ui('window_blue_9slice'),purple:RM.ui('window_purple_9slice'),red:RM.ui('window_red_9slice')};
-  const oldWin=FC.drawWin;
+  const oldWin=FC.rawDrawWin?FC.rawDrawWin():FC.drawWin;
   FC.drawWin=(c,x,y,w,h,style='blue')=>{
     const sl=slices[style==='dark'||style==='gold'?'blue':style]||slices.blue; if(!sl||w<10||h<10) return oldWin(c,x,y,w,h,style);
     const f=WINFILL[style]||WINFILL.blue; const g=c.createLinearGradient(0,y,0,y+h); g.addColorStop(0,f[0]); g.addColorStop(.55,f[1]); g.addColorStop(1,f[2]);

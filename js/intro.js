@@ -42,14 +42,14 @@ const snow=[]; function drawSnow(c){ if(snow.length<60&&Math.random()<.4) snow.p
 // ---------- BOOT ----------
 class Boot{ constructor(){ this.t=0; }
   update(){ this.t++; if(this.t>20&&(In.hit('a')||In.hit('b')||In.hit('menu')||this.clicked)){ FC.Audio.unlock(); FC.replace(new Prologue()); } }
-  draw(c){ c.fillStyle='#000'; c.fillRect(0,0,W,H); FC.drawMoon(c,124,80); Font.draw(c,'Un gioco di Luca',128-Font.width('Un gioco di Luca')/2,98,'p');
-    const s=FC.touch?'Tocca lo schermo':'Premi un tasto'; if((this.t>>5)&1) Font.draw(c,s,128-Font.width(s)/2,150,'w'); Font.draw(c,'Natale 2026 - finalcaserta.bluemoon.moe',128-Font.width('Natale 2026 - finalcaserta.bluemoon.moe')/2,200,'g'); } }
+  draw(c){ c.fillStyle='#000'; c.fillRect(0,0,W,H); FC.drawMoon(c,124,80); Font.drawC(c,'Un gioco di Luca',128,98,'p');
+    const s=FC.touch?'Tocca lo schermo':'Premi un tasto'; if((this.t>>5)&1) Font.drawC(c,s,128,150,'w'); Font.drawC(c,'Natale 2026 - finalcaserta.bluemoon.moe',128,200,'g'); } }
 // ---------- PROLOGO ----------
 const PRO=['Un tempo, nelle fertili pianure di Terra Laboris,','sorgeva un regno di incomparabile bellezza.','','Protetto dal potere del Cristallo Hydralis,','Casertan prosperava sotto la guida','dei grandi sovrani Borbon.','','I suoi palazzi erano magnifici.','Le sue fontane erano maestose.','Le sue strade...','','...Beh, le sue strade non sono mai state','particolarmente belle.','','Ma questo non è importante.','','Oggi, un\'antica oscurità minaccia il regno.','Il Cristallo si è spento. La Reggia è caduta.','Il debito pubblico ha raggiunto','livelli inimmaginabili.','','Mancano poche ore al Natale.','','E soltanto un eroe potrà riportare','la speranza tra queste terre.'];
 class Prologue{ constructor(){ this.t=0; } enter(){ FC.Audio.play('title'); }
   update(){ this.t++; if(In.hit('a')||In.hit('b')||In.hit('menu')||this.t>PRO.length*36+340){ FC.replace(new Title()); } }
   draw(c){ drawTitleBG(c,this.t,['#404060','#606080','#9090b0']); c.fillStyle='rgba(0,0,0,.55)'; c.fillRect(0,0,W,H);
-    const y0=H+10-this.t*.42; PRO.forEach((l,i)=>{ const y=y0+i*12; if(y>-10&&y<H) Font.draw(c,l,128-Font.width(l)/2,Math.round(y),'w'); });
+    const y0=H+10-this.t*.42; PRO.forEach((l,i)=>{ const y=y0+i*12; if(y>-10&&y<H) Font.drawC(c,l,128,Math.round(y),'w'); });
     { const sk=FC.keyName('a')+': salta'; Font.draw(c,sk,W-8-Font.width(sk),H-12,'g'); } } }
 // ---------- TITOLO ----------
 class Title{ constructor(){ this.t=0; this.i=0; this.opts=['Inizia l\'avventura','Crediti']; }
@@ -60,20 +60,20 @@ class Title{ constructor(){ this.t=0; this.i=0; this.opts=['Inizia l\'avventura'
   draw(c){ drawTitleBG(c,this.t); drawSnow(c);
     const a=Math.min(1,this.t/40); c.globalAlpha=a;
     const logo=FC.RM&&FC.RM.ready&&FC.RM.ui('logo');
-    if(logo){ c.drawImage(logo,28,4); Font.draw(c,'THE AGE OF DISSESTUS',128-Font.width('THE AGE OF DISSESTUS')/2,90,'y'); Font.draw(c,'Christmas Edition',128-Font.width('Christmas Edition')/2,100,'c'); }
+    if(logo){ c.drawImage(logo,28,4); Font.drawC(c,'THE AGE OF DISSESTUS',128,90,'y'); Font.drawC(c,'Christmas Edition',128,100,'c'); }
     else { bigText(c,'FINAL CASERTA',128,22,2,['#ffffff','#a8d8ff','#4878e0']);
-    Font.draw(c,'THE AGE OF DISSESTUS',128-Font.width('THE AGE OF DISSESTUS')/2,48,'y');
-    Font.draw(c,'Christmas Edition',128-Font.width('Christmas Edition')/2,58,'c'); }
+    Font.drawC(c,'THE AGE OF DISSESTUS',128,48,'y');
+    Font.drawC(c,'Christmas Edition',128,58,'c'); }
     c.globalAlpha=1;
-    if(this.t>=40){ if(FC.RM&&FC.RM.ready) FC.drawWin(c,70,176,116,32); this.opts.forEach((o,i)=>Font.draw(c,o,96,182+i*12,'w')); FC.drawHand(c,82,182+this.i*12); }
-    { const tg='Eleven heroes. Eleven treasures. No parking.'; Font.draw(c,tg,128-Font.width(tg)/2,H-12,'g'); } } }
+    if(this.t>=40){ if(FC.RM&&FC.RM.ready) FC.drawWin(c,58,176,140,32); this.opts.forEach((o,i)=>Font.draw(c,o,84,182+i*12,'w')); FC.drawHand(c,68,182+this.i*12); }
+    { const tg='Eleven heroes. Eleven treasures. No parking.'; Font.drawC(c,tg,128,H-12,'g'); } } }
 FC.Title=Title;
 // ---------- CREDITI ----------
-const CRED=['FINAL CASERTA','The Age of Dissestus','','Un regalo di Natale di Luca','per i suoi amici','','Storia, satira e caffè: Luca (Lukhà)','Codice, musica e integrazione grafica: Claude','Pixel Remaster Graphics Pack: commissionato da Luca','Boss originali: SpriteCook','Ispirato ai Final Fantasy dell\'era 16 bit','','Con la partecipazione straordinaria di','Giuvann \'O Parcheggiator','e di undici eroi:','Alessandro, Andrii, Emanuele, Giovanni,','Giuseppe, Ivan, Matteo, Mauroloner,','Pasquale, Raffaele, Raff','','Nessun parcheggio è stato trovato','durante lo sviluppo di questo gioco.','','Tutti i personaggi sono parodie affettuose.','Caserta, in provincia di Caserta.','','Buon Natale!'];
+const CRED=['FINAL CASERTA','The Age of Dissestus','','Un regalo di Natale di Luca','per i suoi amici','','Storia, satira e caffè: Luca (Lukhà)','Codice, musica e integrazione grafica: Claude','Grafica Pixel Remaster: commissionata da Luca','Boss originali: SpriteCook','Ispirato ai Final Fantasy dell\'era 16 bit','','Con la partecipazione straordinaria di','Giuvann \'O Parcheggiator','e di undici eroi:','Alessandro, Andrii, Emanuele, Giovanni,','Giuseppe, Ivan, Matteo, Mauroloner,','Pasquale, Raffaele, Raff','','Nessun parcheggio è stato trovato','durante lo sviluppo di questo gioco.','','Tutti i personaggi sono parodie affettuose.','Caserta, in provincia di Caserta.','','Buon Natale!'];
 class Credits{ constructor(end,after){ this.t=0; this.end=end; this.after=after; } enter(){ FC.Audio.play(this.end?'xmas':'title'); }
   update(){ this.t++; if((this.t>60&&(In.hit('a')||In.hit('b')))||this.t>CRED.length*30+300){ if(this.after) this.after(); else FC.replace(new Title()); } }
   draw(c){ drawTitleBG(c,this.t); drawSnow(c); c.fillStyle='rgba(0,0,20,.5)'; c.fillRect(0,0,W,H);
-    const y0=H-this.t*.45; CRED.forEach((l,i)=>{ const y=y0+i*13; if(y>-10&&y<H) Font.draw(c,l,128-Font.width(l)/2,Math.round(y),i===0?'y':l.startsWith('e ')||l.startsWith('Alessandro')||l.startsWith('Giuseppe')||l.startsWith('Pasquale')?'c':'w'); }); } }
+    const y0=H-this.t*.45; CRED.forEach((l,i)=>{ const y=y0+i*13; if(y>-10&&y<H) Font.drawC(c,l,128,Math.round(y),i===0?'y':l.startsWith('e ')||l.startsWith('Alessandro')||l.startsWith('Giuseppe')||l.startsWith('Pasquale')?'c':'w'); }); } }
 FC.Credits=Credits;
 
 // ---------- IDENTITÀ ----------
@@ -93,7 +93,7 @@ class Identity{ constructor(){ this.t=0; this.i=0; this.roster=null; this.err=nu
     D.PLAYERS.forEach((p,i)=>{ const col=i<6?0:1, row=i%6; const x=24+col*116, y=52+row*13; const r=this.roster[p.id]||{};
       Font.draw(c,p.name,x,y,r.redeemed?'g':'w'); if(r.redeemed) Font.draw(c,'★',x+Font.width(p.name)+4,y,'y'); else if(r.has_save) Font.draw(c,'♪',x+Font.width(p.name)+4,y,'c'); });
     const sel=this.i; FC.drawHand(c,10+(sel<6?0:116),52+(sel%6)*13);
-    FC.drawWin(c,8,144,240,40); Font.draw(c,'★ = Chiave già riscattata (solo visione premio)',16,150,'y'); Font.draw(c,'♪ = partita salvata da continuare',16,161,'c'); Font.draw(c,'Non scegliere un amico: il PIN lo protegge.',16,172,'g'); } }
+    FC.drawWin(c,8,144,240,40); Font.draw(c,'★ = premio già riscattato',16,150,'y'); Font.draw(c,'♪ = partita salvata da continuare',16,161,'c'); Font.draw(c,'Non scegliere un amico: il PIN lo protegge.',16,172,'g'); } }
 FC.Identity=Identity;
 
 // ---------- PIN ----------
@@ -124,8 +124,8 @@ class Pin{ constructor(p,info){ this.p=p; this.info=info||{}; this.first=!this.i
   }
   draw(c){ drawTitleBG(c,this.t); FC.drawWin(c,8,8,240,48);
     Font.draw(c,this.p.name,16,14,'y');
-    const t=this.stage==='new'?'Primo accesso: scegli un PIN (da 4 a 8 cifre).':this.stage==='confirm'?'Ripeti il PIN per conferma.':'Inserisci il tuo PIN.';
-    Font.draw(c,t,16,26,'w'); Font.draw(c,this.stage==='enter'?(FC.touch?'Scegli le cifre con la croce e premi A.':'Puoi digitarlo anche da tastiera.'):'Ricordalo: serve per continuare e riscattare.',16,38,'g');
+    const t=this.stage==='new'?'Primo accesso: scegli un PIN (4-8 cifre).':this.stage==='confirm'?'Ripeti il PIN per conferma.':'Inserisci il tuo PIN.';
+    Font.draw(c,t,16,26,'w'); Font.draw(c,this.stage==='enter'?(FC.touch?'Scegli le cifre con la croce e premi A.':'Puoi digitarlo anche da tastiera.'):'Ricordalo: ti servirà per continuare.',16,38,'g');
     FC.drawWin(c,64,62,128,22); Font.draw(c,this.code.replace(/./g,'*')+((this.t>>4)&1&&!this.busy?'_':''),78,68,'w');
     FC.drawWin(c,64,88,128,86); this.keys.forEach((k,i)=>{ const x=82+(i%3)*36, y=96+Math.floor(i/3)*19; Font.draw(c,k,x+6-Font.width(k)/2+4,y,k==='OK'?'y':'w'); });
     if(!this.busy) FC.drawHand(c,70+(this.i%3)*36,96+Math.floor(this.i/3)*19);
@@ -169,9 +169,9 @@ class ClassSel{ constructor(p,gay){ this.p=p; this.gay=gay; this.i=0; this.t=0; 
     if(In.nav('down')||In.nav('right')){ this.i=(this.i+1)%n; FC.Audio.sfx('move'); } if(In.nav('up')||In.nav('left')){ this.i=(this.i+n-1)%n; FC.Audio.sfx('move'); }
     if(In.hit('a')){ FC.Audio.sfx('ok'); FC.replace(new Custom(this.p,this.gay,D.CLASS_ORDER[this.i])); } }
   draw(c){ drawTitleBG(c,this.t); FC.drawWin(c,0,0,W,22); Font.draw(c,'Scegli la tua classe',8,6,'y');
-    FC.drawWin(c,0,24,96,96); D.CLASS_ORDER.forEach((k,i)=>Font.draw(c,D.CLASSES[k].name+(this.gay?' Gay':''),18,30+i*14,'w')); FC.drawHand(c,4,30+this.i*14);
+    FC.drawWin(c,0,24,116,96); D.CLASS_ORDER.forEach((k,i)=>Font.draw(c,D.CLASSES[k].name+(this.gay?' Gay':''),18,30+i*14,'w')); FC.drawHand(c,4,30+this.i*14);
     const k=D.CLASS_ORDER[this.i], cl=D.CLASSES[k]; const look={skin:1,hair:'corti',hairColor:'castano',beard:'nessuna',acc:'classe',outfit:0};
-    FC.drawWin(c,96,24,160,96); const b=FC.Chars.battle(look,k); FC.drawBattlePose(c,b[['stand','cast'][(this.t>>6)%2]],198,62); FC.drawBattlePose(c,b.strike,138,62);
+    FC.drawWin(c,116,24,140,96); const b=FC.Chars.battle(look,k); FC.drawBattlePose(c,b[['stand','cast'][(this.t>>6)%2]],198,62); FC.drawBattlePose(c,b.strike,138,62);
     const s=cl.s; const rows=[['HP',s.hp,260],['MP',s.mp,80],['ATK',s.atk,26],['DIF',s.def,18],['MAG',s.mag,26],['VEL',s.spd,20]];
     FC.drawWin(c,0,122,W,102); rows.forEach(([n,v,mx],i)=>{ const y=128+i*11; const vv=this.gay?Math.round(v*1.1):v; Font.draw(c,n,8,y,'y'); Font.draw(c,String(vv),32,y,'w'); c.fillStyle='#101030'; c.fillRect(56,y+2,70,5); c.fillStyle=this.gay?['#ff5050','#ffa030','#ffe040','#50e050','#50a0ff','#c050ff'][i]:'#60a0f0'; c.fillRect(56,y+2,Math.round(70*Math.min(1,vv/mx)),5); });
     Font.wrap(cl.desc,118).forEach((l,i)=>Font.draw(c,l,134,128+i*11,'w'));
@@ -213,7 +213,7 @@ class Custom{ constructor(p,gay,cls){ this.p=p; this.gay=gay; this.cls=cls; this
     FC.drawWin(c,120,24,136,124); this.rows.forEach((r,i)=>{ const y=30+i*14; Font.draw(c,r[0],134,y,r[0]==='Conferma'?'y':r[0]==='Casuale!'?'c':'g'); });
     const cur=this.rows[this.i]; const vv=cur[1](); FC.drawWin(c,0,150,W,74); if(vv) { Font.draw(c,cur[0]+':',8,158,'y'); Font.draw(c,'< '+vv+' >',8+Font.width(cur[0]+': '),158,'w'); }
     FC.drawHand(c,122,30+this.i*14);
-    Font.draw(c,'Frecce sinistra/destra per cambiare.',8,172,'g'); Font.draw(c,'Il cappello di Natale non dà vantaggi. Solo stile.',8,182,'g');
+    Font.draw(c,FC.touch?'Croce sinistra/destra per cambiare.':'Frecce sinistra/destra per cambiare.',8,172,'g'); Font.draw(c,'Gli accessori sono solo stile.',8,182,'g');
     Font.draw(c,(this.gay?this.p.gay:this.p.name)+', '+D.CLASSES[this.cls].name+(this.gay?' Gay':''),8,200,this.gay?'p':'y'); } }
 
 // avvio mappa

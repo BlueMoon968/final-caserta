@@ -3,10 +3,23 @@
 const W=256, H=224;
 const FC=window.FC;
 FC.W=W; FC.H=H;
-const cv=document.getElementById('screen');
-cv.width=W; cv.height=H;
+// il gioco disegna su una tela nascosta 256x224; la tela visibile la ingrandisce a ogni frame.
+// Ingrandimento "nitido": prima x N intero (pixel perfetti), poi un ritocco morbido fino alla misura esatta
+// dello schermo, così con fattori non interi (telefoni, tablet) tutti i pixel restano uguali e il testo è pulito.
+const view=document.getElementById('screen'), vctx=view.getContext('2d');
+const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
 const ctx=cv.getContext('2d'); ctx.imageSmoothingEnabled=false;
-FC.ctx=ctx; FC.cv=cv;
+const up=document.createElement('canvas'), uctx=up.getContext('2d');
+FC.ctx=ctx; FC.cv=cv; FC.view=view;
+let VW=W, VH=H, UPK=1;
+function present(){
+  if(view.width!==VW||view.height!==VH){ view.width=VW; view.height=VH; }
+  const exact = VW%W===0 && VH%H===0 && VW/W===VH/H;
+  if(exact || UPK<=1){ vctx.imageSmoothingEnabled=!exact && VW<W; vctx.drawImage(cv,0,0,VW,VH); return; }
+  if(up.width!==W*UPK){ up.width=W*UPK; up.height=H*UPK; }
+  uctx.imageSmoothingEnabled=false; uctx.drawImage(cv,0,0,up.width,up.height);
+  vctx.imageSmoothingEnabled=true; vctx.imageSmoothingQuality='medium'; vctx.drawImage(up,0,0,VW,VH);
+}
 FC.frame=0;
 FC.settings={textSpeed:2, music:true, sfx:true};
 try{ Object.assign(FC.settings, JSON.parse(localStorage.getItem('fc_settings')||'{}')); }catch(e){}
@@ -29,7 +42,11 @@ function resize(){
     if(s>=2) s=Math.floor(s);
   }
   s=Math.max(s,land?0.8:1);
-  cv.style.width=Math.round(W*s)+'px'; cv.style.height=Math.round(H*s)+'px';
+  // misura in pixel reali del dispositivo, poi la stessa misura esatta in CSS: nessun ricampionamento del browser
+  const dpr=window.devicePixelRatio||1;
+  VW=Math.round(W*s*dpr); VH=Math.round(VW*H/W);
+  view.style.width=(VW/dpr)+'px'; view.style.height=(VH/dpr)+'px';
+  UPK=Math.max(1,Math.ceil(VW/W));
   const wrap=document.getElementById('wrap');
   if(FC.touch && !land) wrap.style.height=Math.max(H*s, wh-PAD_H)+'px'; else wrap.style.height='';
 }
@@ -131,7 +148,10 @@ function update(){
   if(FC.shake>0) FC.shake--;
   if(FC.flash>0) FC.flash--;
 }
+let frameWins=[];
+FC.textLimit=(x,y)=>{ for(let i=frameWins.length-1;i>=0;i--){ const q=frameWins[i]; if(x>=q[0]&&x<q[0]+q[2]&&y>=q[1]&&y<q[1]+q[3]) return q[0]+q[2]-3; } return W-1; }; // vale la finestra disegnata per ultima (quella in primo piano)
 function draw(){
+  frameWins.length=0;
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
   if(FC.shake>0) ctx.translate(((FC.frame*7)%5)-2, ((FC.frame*3)%3)-1);
@@ -147,7 +167,7 @@ let last=performance.now(), acc=0;
 function loop(now){
   acc+=Math.min(100, now-last); last=now;
   let n=0; while(acc>=1000/60 && n<4){ update(); acc-=1000/60; n++; }
-  draw();
+  draw(); present();
   requestAnimationFrame(loop);
 }
 FC.start=()=>{ setupTouch(); resize(); requestAnimationFrame(loop); };
@@ -161,6 +181,10 @@ const STYLES={
   red:['#c84848','#902020','#500c0c'],
   gold:['#b8902c','#80601c','#40300c'],
 };
+let rawWin=null;
+Object.defineProperty(FC,'drawWin',{configurable:true,get(){ return trackWin; },set(f){ rawWin=f; }});
+FC.rawDrawWin=()=>rawWin;
+function trackWin(c,x,y,w,h){ const t=c.getTransform(); if(c===ctx&&!t.e&&!t.f) frameWins.push([x,y,w,h]); return rawWin.apply(this,arguments); }
 FC.drawWin=(c,x,y,w,h,style='blue')=>{
   const s=STYLES[style]||STYLES.blue;
   const g=c.createLinearGradient(0,y,0,y+h); g.addColorStop(0,s[0]); g.addColorStop(.5,s[1]); g.addColorStop(1,s[2]);
@@ -232,10 +256,11 @@ class ChoiceScene{
   }
   draw(c){
     const labels=this.opts.map(o=>typeof o==='string'?o:o.label);
-    const w=this.o.w||Math.max(...labels.map(l=>FC.Font.width(FC.Font.strip(l))))+30;
+    const need=Math.max(...labels.map(l=>FC.Font.width(FC.Font.strip(l))))+30;
+    const w=Math.min(W-8,Math.max(this.o.w||0,need));
     const th=this.o.title?FC.Font.LINE+2:0;
     const h=labels.length*FC.Font.LINE+12+th;
-    const x=this.o.x??(W-w-8), y=this.o.y??(H-h-80);
+    const x=Math.max(4,Math.min(this.o.x??(W-w-8),W-w-4)), y=this.o.y??(H-h-80);
     FC.drawWin(c,x,y,w,h,this.o.style);
     if(this.o.title) FC.Font.draw(c,this.o.title,x+8,y+5,'y');
     labels.forEach((l,i)=>{ const dis=this.opts[i]&&this.opts[i].disabled; FC.Font.draw(c,l,x+20,y+6+th+i*FC.Font.LINE,dis?'g':'w'); });

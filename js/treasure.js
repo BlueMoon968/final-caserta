@@ -68,14 +68,14 @@ class Reward{
   draw(c){ const rb=FC.RM&&FC.RM.ready&&FC.RM.bg('reward'); if(rb) c.drawImage(rb,0,0); else { const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#100828'); g.addColorStop(1,'#302060'); c.fillStyle=g; c.fillRect(0,0,W,H); }
     for(let i=0;i<40;i++){ const x=(i*53+this.t*(.2+(i%3)*.1))%W, y=(i*37)%H; c.fillStyle=['#ffe060','#80c0ff','#ffffff','#ff80c0'][i%4]; c.fillRect(x|0,y,1,1); }
     FC.bigText(c,'CHIAVE DEI MONDI!',128,8,1,['#fff8c0','#f0c040','#b07010']);
-    Font.draw(c,'HAI OTTENUTO UNA CHIAVE DEI MONDI!',128-Font.width('HAI OTTENUTO UNA CHIAVE DEI MONDI!')/2,26,'y');
-    Font.draw(c,'Tesoro leggendario dei Borbon - Forziere n. '+this.res.chest_no,128-Font.width('Tesoro leggendario dei Borbon - Forziere n. '+this.res.chest_no)/2,38,'c');
+    Font.drawC(c,'HAI OTTENUTO UNA CHIAVE DEI MONDI!',128,26,'y');
+    Font.drawC(c,'Tesoro leggendario dei Borbon - Forziere n. '+this.res.chest_no,128,38,'c');
     const img=FC.Tiles.prop('chestOpen'); c.save(); c.imageSmoothingEnabled=false; c.drawImage(img,128-img.width,82-img.height*2,img.width*2,img.height*2); c.restore();
     const kx=128+Math.sin(this.t/12)*0; c.fillStyle='#a0e0ff'; c.globalAlpha=.3+.2*Math.sin(this.t/10); c.beginPath(); c.arc(kx,58,14,0,7); c.fill(); c.globalAlpha=1;
     FC.drawWin(c,16,84,224,66,'gold');
-    const gt=this.res.game_title||'Gioco misterioso'; Font.draw(c,gt,128-Font.width(gt)/2,90,'w');
-    const code=this.res.steam_key||'XXXXX-XXXXX-XXXXX'; c.fillStyle='#20180880'; c.fillRect(28,102,200,16); Font.draw(c,code,128-Font.width(code)/2,105,'y');
-    const l1='Su Steam: Aggiungi un gioco >'; const l2='Attiva un prodotto su Steam'; Font.draw(c,l1,128-Font.width(l1)/2,122,'w'); Font.draw(c,l2,128-Font.width(l2)/2,133,'w');
+    const gt=this.res.game_title||'Gioco misterioso'; Font.drawC(c,gt,128,90,'w');
+    const code=this.res.steam_key||'XXXXX-XXXXX-XXXXX'; c.fillStyle='#20180880'; c.fillRect(28,102,200,16); Font.drawC(c,code,128,105,'y');
+    const l1='Su Steam: Aggiungi un gioco >'; const l2='Attiva un prodotto su Steam'; Font.drawC(c,l1,128,122,'w'); Font.drawC(c,l2,128,133,'w');
     FC.drawWin(c,16,152,224,36); Font.wrap('Buon Natale da Luca! Rientra col tuo PIN per rivedere il codice quando vuoi.',206).forEach((l,i)=>Font.draw(c,l,24,158+i*11,'w'));
     this.opts.forEach((o,i)=>Font.draw(c,o,96,192+i*12,'w')); FC.drawHand(c,82,192+this.i*12);
   }
@@ -88,11 +88,11 @@ class Epilogue{ constructor(){ this.t=0; } enter(){ FC.Audio.play('xmas'); }
   update(){ this.t++; if(this.t>EPI.length*60+180 && (In.hit('a')||In.hit('b'))) FC.replace(new FC.Credits(true,()=>FC.replace(new AfterEnd()))); }
   draw(c){ const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#081838'); g.addColorStop(1,'#284880'); c.fillStyle=g; c.fillRect(0,0,W,H);
     const tree=FC.Tiles.prop('bigTreeOn',this.t>>4); c.drawImage(tree,96,118); for(let i=0;i<4;i++){ const lm=FC.Tiles.prop('luminarie',this.t>>4); c.drawImage(lm,i*64,10); }
-    EPI.forEach((l,i)=>{ if(this.t>i*60){ c.globalAlpha=Math.min(1,(this.t-i*60)/40); Font.draw(c,l,128-Font.width(l)/2,32+i*12,'w'); c.globalAlpha=1; } });
-    if(this.t>EPI.length*60+60){ const s='Buon Natale, '+FC.G.name+'.'; Font.draw(c,s,128-Font.width(s)/2,112,'y'); Font.draw(c,'Un gioco di Luca.',128-Font.width('Un gioco di Luca.')/2,212,'p'); } } }
+    EPI.forEach((l,i)=>{ if(this.t>i*60){ c.globalAlpha=Math.min(1,(this.t-i*60)/40); Font.drawC(c,l,128,32+i*12,'w'); c.globalAlpha=1; } });
+    if(this.t>EPI.length*60+60){ const s='Buon Natale, '+FC.G.name+'.'; Font.drawC(c,s,128,112,'y'); Font.drawC(c,'Un gioco di Luca.',128,212,'p'); } } }
 class AfterEnd{ constructor(){ this.t=0; this.i=0; }
   update(){ this.t++; if(In.nav('down')||In.nav('up')){ this.i=1-this.i; FC.Audio.sfx('move'); }
     if(In.hit('a')){ FC.Audio.sfx('ok'); if(this.i===0){ FC.API.reward(FC.session.id,FC.session.pin).then(r=>{ if(r.ok) FC.showReward(r,true); }).catch(e=>FC.notify(FC.errMsg(e))); } else FC.replace(new FC.Title()); } }
-  draw(c){ c.fillStyle='#101030'; c.fillRect(0,0,W,H); FC.drawMoon(c,124,60); Font.draw(c,'FINE',128-Font.width('FINE')/2,80,'y');
+  draw(c){ c.fillStyle='#101030'; c.fillRect(0,0,W,H); FC.drawMoon(c,124,60); Font.drawC(c,'FINE',128,80,'y');
     ['Mostra la mia ricompensa','Torna al titolo'].forEach((o,i)=>Font.draw(c,o,80,130+i*14,'w')); FC.drawHand(c,66,130+this.i*14); } }
 })();

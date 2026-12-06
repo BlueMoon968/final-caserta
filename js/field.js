@@ -157,26 +157,26 @@ class PauseMenu{
   async doSave(){ if(this.f.map.noSave){ FC.Audio.sfx('buzz'); FC.notify('Non puoi salvare qui.'); return; } FC.G.x=this.f.tx; FC.G.y=this.f.ty; FC.G.dir=this.f.dir; this.saving=true; await FC.saveGame(); this.saving=false; FC.Audio.sfx('save'); }
   draw(c){
     if(this.sub&&this.sub.full){ this.sub.draw(c); return; }
-    FC.drawWin(c,0,0,192,H);
+    FC.drawWin(c,0,0,178,H);
     const G=FC.G; const s=FC.stats();
     // eroe
     drawMember(c,8,8,{name:G.name,cls:FC.className(),look:FC.look(),clsId:G.cls,hp:G.hp,maxhp:s.hp,mp:G.mp,maxmp:s.mp,lvl:G.lvl,gay:G.gay});
     G.party.forEach((id,i)=>{ const cs=FC.compStats(id); const cc=D.COMPANIONS[id]; drawMember(c,8,58+i*50,{name:cc.name,cls:cc.title,look:cc.look,clsId:cc.cls,hp:G.comp[id].hp,maxhp:cs.hp,mp:G.comp[id].mp,maxmp:cs.mp,lvl:G.lvl}); });
-    FC.drawWin(c,190,0,66,this.items.length*12+12);
-    this.items.forEach((t,i)=>Font.draw(c,t,206,6+i*12,'w')); FC.drawHand(c,192,6+this.i*12);
-    FC.drawWin(c,190,H-56,66,56);
-    Font.draw(c,'Guil',196,H-50,'y'); Font.draw(c,String(G.gil),196,H-40,'w');
-    const t=Math.floor(G.time||0); Font.draw(c,'Tempo',196,H-28,'y'); Font.draw(c,Math.floor(t/60)+':'+String(t%60).padStart(2,'0'),196,H-18,'w');
-    FC.drawWin(c,0,H-22,192,22); Font.draw(c,(this.f.map.name||'')+(this.saving?'  - salvataggio...':''),8,H-17,'c');
+    FC.drawWin(c,176,0,80,this.items.length*12+12);
+    this.items.forEach((t,i)=>Font.draw(c,t,192,6+i*12,'w')); FC.drawHand(c,178,6+this.i*12);
+    FC.drawWin(c,176,H-56,80,56);
+    Font.draw(c,'Guil',184,H-50,'y'); Font.draw(c,String(G.gil),184,H-40,'w');
+    const t=Math.floor(G.time||0); Font.draw(c,'Tempo',184,H-28,'y'); Font.draw(c,Math.floor(t/60)+':'+String(t%60).padStart(2,'0'),184,H-18,'w');
+    FC.drawWin(c,0,H-22,178,22); Font.draw(c,(this.f.map.name||'')+(this.saving?'  - salvataggio...':''),8,H-17,'c');
     if(this.sub) this.sub.draw(c);
   }
 }
 function drawMember(c,x,y,m){
   const p=FC.Chars.field(m.look,m.clsId).down[0]; c.drawImage(p,x-FC.Chars.OX,y-2-(FC.Chars.OY-10));
-  Font.draw(c,m.name,x+24,y,m.gay?['r','o','y','n','c','p'][(FC.frame>>3)%6]:'w'); Font.draw(c,m.cls,x+24,y+10,'g');
+  Font.draw(c,m.name,x+24,y,m.gay?['r','o','y','n','c','p'][(FC.frame>>3)%6]:'w',true,110); Font.draw(c,m.cls,x+24,y+10,'g');
   Font.draw(c,'Lv '+m.lvl,x+138,y,'y');
-  Font.draw(c,'HP',x+24,y+22,'y'); Font.draw(c,m.hp+'/'+m.maxhp,x+40,y+22,'w');
-  if(m.maxmp) { Font.draw(c,'MP',x+100,y+22,'y'); Font.draw(c,m.mp+'/'+m.maxmp,x+116,y+22,'w'); }
+  Font.draw(c,'HP',x+24,y+22,'y'); Font.draw(c,m.hp+'/'+m.maxhp,x+42,y+22,'w');
+  if(m.maxmp) { Font.draw(c,'MP',x+102,y+22,'y'); Font.draw(c,m.mp+'/'+m.maxmp,x+120,y+22,'w'); }
   c.fillStyle='#101030'; c.fillRect(x+24,y+33,90,3); c.fillStyle='#60e070'; c.fillRect(x+24,y+33,Math.round(90*m.hp/m.maxhp),3);
 }
 FC.drawMember=drawMember;
