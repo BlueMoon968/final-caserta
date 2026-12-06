@@ -109,7 +109,7 @@ assets/sc/*.png     boss originali SpriteCook (usati solo come riserva)
 assets/favicon.png  icona del sito
 js/remaster.js      carica gli atlanti Remaster e sostituisce la grafica procedurale
 js/config.js        URL e chiave publishable di Supabase
-js/engine.js        canvas 256x224, input, finestre, dialoghi
+js/engine.js        canvas 480x270, input, finestre, dialoghi
 js/font.js          font bitmap originale con le accentate
 js/audio.js         sintetizzatore e colonna sonora originale
 js/gfx_*.js         sprite a strati, tile, mostri (pixel art disegnata in codice)
@@ -161,5 +161,13 @@ Limiti noti: la posa "in ginocchio" dei compagni è ricavata dalla posa accovacc
 - **Mappe:** città e bosco a 1x per la visione d'insieme, interni (mappe fino a 16 caselle di larghezza) a 2x.
 - **Menu e schermate a finestre:** composti per 256x224 e centrati sullo schermo largo, con lo sfondo della Reggia o la mappa oscurata dietro (`legacy` nelle scene).
 - **Telefono:** in orizzontale lo schermo occupa tutta la larghezza e i comandi sono sovrapposti e semitrasparenti; in verticale un avviso suggerisce di ruotare il telefono.
+
+## Rifinitura (regole di Claude Code Game Studios e skill pxl)
+
+- **Feel da JRPG:** il cursore di battaglia ricorda l'ultimo comando e l'ultima abilità di ogni eroe, anche tra una battaglia e l'altra. I danni escono ad arco dal bersaglio e i critici mostrano "Critico!". Le barre HP hanno una scia rossa che si svuota con un attimo di ritardo. Il bilancio di vittoria fa salire esperienza e Guil e, al passaggio di livello, mostra ogni statistica con il suo aumento. Dopo una sconfitta resta il "riprova" dall'inizio della battaglia.
+- **Luce notturna:** Casertan e i Giardini della Flora sono di notte, con aloni caldi da lampioni, alberi di Natale, luminarie, bancarelle e finestre. È calcolata una volta per mappa (`FC.RTP.lightMap`).
+- **Oggetti moderni disegnati con pxl:** lampione, abete con luci, bancarella, luminarie, cono, transenna, cassonetto, buca, insegna, asfalto, strisce blu, strisce pedonali e cordolo sono ridisegnati in pxl, con luce da in alto a sinistra, rampe con ombre fredde e luci calde e contorno selettivo. Il sorgente è `assets/px/caserta.px.js`; per ricompilarlo serve `node <pxl>/bin/pxl.js build caserta.px.js`, poi si copia `out/pxprops.png/.json` in `assets/px/`. Tutto supera il `pxl lint`, salvo pochi dettagli voluti.
+- **Mostri puliti con il lint di pxl:** palette ridotta (18 colori per i nemici comuni, 28 per i boss) e pixel orfani a basso contrasto fusi nel colore vicino. Esempi: golem da 517 a 81 orfani, leoni da 442 a 28.
+- **Fogli da battaglia ripuliti:** i campioni incompleti avevano scarabocchi rossi sopra le pose mancanti; ora sono rimossi e quelle pose ripiegano sull'attesa.
 
 Buon Natale!

@@ -5,6 +5,8 @@
 const FC=window.FC, TS=16, Q=8;
 const RTP=FC.RTP={ready:false, img:{}};
 const SHEETS={ext:'ext',int:'int',dun:'dun',wld:'wld',x:'extra'};
+// foglio disegnato con pxl (assets/px/caserta.px.js): rettangoli per nome, con i fotogrammi delle animazioni
+RTP.PX={};
 
 // ---------- definizioni dei tile ----------
 // a:[bx,by]  autotile 3x4 (bordi calcolati); edge: nomi che fanno da "bordo" (default: tutto ciò che non è lo stesso tile)
@@ -48,6 +50,7 @@ function drawCell(c,N,x,y,name,f,dx,dy,depth=0){
   }
   else if(D.box){ const join=D.join||[]; const same=(ox,oy)=>{ const row=N[y+oy]; if(!row) return true; const n=row[x+ox]; return n===undefined||n===name||join.includes(n); };
     boxTile(c,s,D.box[0],D.box[1],same,dx,dy,D.rows); }
+  else if(D.pr){ const L=RTP.PX[D.pr]; if(L){ const r=L[f%L.length]; c.drawImage(img('px'),r.x,r.y,r.w,r.h,dx,dy,r.w,r.h); } }
   else if(D.f){ const fr=D.f[f%D.f.length]; drawT(c,s,fr[0],fr[1],dx,dy); }
   else if(D.t){ let t=D.t; if(D.v){ const h=((x*73856093)^(y*19349663))>>>0; if(h%D.vr===0) t=D.v[(h>>>4)%D.v.length]; } drawT(c,s,t[0],t[1],dx,dy); }
   if(D.o) for(const o of D.o) drawT(c,o[0],o[1],o[2],dx+(o[3]||0)*TS,dy+(o[4]||0)*TS);
@@ -82,6 +85,24 @@ RTP.bake=function(field){
   return frames;
 };
 
+// ---------- luce notturna (dettaglio "firma"): buio blu con aloni caldi ----------
+// sorgenti: lampioni, alberi di Natale, luminarie, bancarelle, fuoco, cristalli, finestre
+const LIGHTS={lamp:[30,0,'#ffcf70'],fir:[34,.45,'#ffd890'],luminarie:[28,.3,'#ffe0a0'],casetta:[26,.4,'#ffc070'],fire:[40,.5,'#ff9a40'],crystalP:[30,.5,'#c080ff'],crystal:[30,.5,'#80c0ff'],star:[24,.4,'#fff0a0'],presepe:[22,.5,'#ffd080']};
+RTP.NIGHT={casertan:.42,flora:.36};
+RTP.lightMap=function(field){
+  const a=RTP.NIGHT[field.mapId]; if(!a||!RTP.ready) return null;
+  const w=field.w*TS, h=field.h*TS; const dark=document.createElement('canvas'); dark.width=w; dark.height=h; const d=dark.getContext('2d');
+  const glow=document.createElement('canvas'); glow.width=w; glow.height=h; const g=glow.getContext('2d');
+  d.fillStyle='rgba(14,18,58,'+a+')'; d.fillRect(0,0,w,h);
+  const add=(x,y,r,col,k)=>{ d.globalCompositeOperation='destination-out'; let gr=d.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,'rgba(0,0,0,'+(.9*k)+')'); gr.addColorStop(1,'rgba(0,0,0,0)'); d.fillStyle=gr; d.fillRect(x-r,y-r,2*r,2*r);
+    gr=g.createRadialGradient(x,y,0,x,y,r*.8); gr.addColorStop(0,col+'55'); gr.addColorStop(1,col+'00'); g.fillStyle=gr; g.fillRect(x-r,y-r,2*r,2*r); };
+  for(const p of field.props){ const n=typeof p.p==='function'?p.p():p.p; const L=LIGHTS[n]; if(!L) continue; const img=FC.Tiles.prop(n,0); if(!img) continue;
+    const bx=p.x*TS+(p.ox||0)+(img._ox||0)+img.width/2, top=(p.y+1)*TS+(p.oy||0)-img.height; add(bx,top+img.height*L[1]+4,L[0],L[2],1); }
+  const M=field.map, Lg=ch=>(M.legend||{})[ch]||FC.LEGEND[ch];
+  for(let y=0;y<field.h;y++) for(let x=0;x<field.w;x++){ const l=Lg(field.grid[y][x]); if(!l) continue; if(/^(win|regWin|shop)/.test(l.t)) add(x*TS+8,y*TS+8,14,'#ffd890',.7); }
+  d.globalCompositeOperation='source-over';
+  return {dark,glow};
+};
 // ---------- oggetti (props) dai chipset ----------
 // p: [sheet, x, y, w, h] in tile; più fotogrammi: fr:[[x,y],...]
 const PROPS={};
@@ -89,6 +110,9 @@ RTP.PROPS=PROPS;
 const propCache={};
 RTP.prop=function(name,f){
   const P=PROPS[name]; if(!P||!RTP.ready) return null;
+  if(P.px){ const L=RTP.PX[P.px]; if(!L) return null; const fi=(f>>(P.slow||0))%L.length, k='px:'+name+':'+fi; if(propCache[k]) return propCache[k];
+    const r=L[fi]; const cv=document.createElement('canvas'); cv.width=r.w; cv.height=r.h; const c=cv.getContext('2d'); c.drawImage(img('px'),r.x,r.y,r.w,r.h,0,0,r.w,r.h);
+    cv._ox=P.ox||0; cv._oy=P.oy||0; return propCache[k]=cv; }
   const fr=P.fr?P.fr[(f>>(P.slow||0))%P.fr.length]:[P.x,P.y];
   const k=name+':'+fr[0]+','+fr[1]; if(propCache[k]) return propCache[k];
   const cv=document.createElement('canvas'); cv.width=P.w*TS; cv.height=P.h*TS; const c=cv.getContext('2d'); c.imageSmoothingEnabled=false;
@@ -103,6 +127,8 @@ RTP.load=async function(){
     const ld=(k,f)=>new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>{ RTP.img[k]=i; res(); }; i.onerror=rej; i.src='assets/rtp/'+f+'.png'; });
     await Promise.all(Object.entries(SHEETS).map(([k,f])=>ld(k,f)));
     const EX=await (await fetch('assets/rtp/extra.json')).json(); RTP.EX=EX;
+    try{ const pj=await (await fetch('assets/px/pxprops.json')).json(); await ld('px','../px/pxprops');
+      for(const [k,v] of Object.entries(pj.frames)){ const m=k.match(/^(.*?)(?:_(\d+))?$/); const n=m[1]; (RTP.PX[n]=RTP.PX[n]||[])[m[2]?+m[2]:0]=v.frame; } }catch(e){ console.warn('foglio pxl non caricato',e); }
     for(const n in DEF){ const D=DEF[n]; if(D.ex){ if(!EX[D.ex]){ delete DEF[n]; continue; } D.s='x'; D.t=EX[D.ex]; } }
     // il tile Remaster resta disponibile per i tile moderni (asfalto, strisce blu...)
     if(FC.Tiles && !FC.Tiles._rmget){ const g=FC.Tiles.get.bind(FC.Tiles); FC.Tiles._rmget=g; }

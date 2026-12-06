@@ -14,6 +14,8 @@ Object.assign(D,{
   fence:     {s:'ext',transparent:1,base:'grass',o:[['ext',19,13]]},
   water:     {s:'ext',f:[[0,5],[1,5],[2,5]]},
   stone:     {s:'ext',t:[12,9]},
+  // città moderna disegnata con pxl
+  asphalt:   {pr:'asphalt'}, park:{pr:'park'}, parkT:{pr:'parkT'}, cross:{pr:'cross'}, curb:{pr:'curb'},
   // --- palazzi ---
   wallY:ex('wallY'), winY:ex('winY'), winbY:ex('winbY'), wallYbase:ex('wallYbase'), doorY:ex('doorY'), shopY:ex('shopY'),
   wallP:ex('wallP'), winP:ex('winP'), winbP:ex('winbP'), wallPbase:ex('wallPbase'), doorP:ex('doorP'), shopP:ex('shopP'),
@@ -53,7 +55,9 @@ Object.assign(P,{
   statue:  {s:'ext',x:26,y:8,w:1,h:2},
   throne:  {s:'int',x:27,y:13,w:3,h:3,ox:-8},
   fire:    {s:'int',fr:[[4,4],[4,5],[4,6],[4,7]],w:1,h:1},
-  sign:    {s:'ext',x:20,y:10,w:1,h:1},
+  sign:    {px:'sign'},
+  lamp:{px:'lamp',slow:2}, fir:{px:'fir',slow:2}, casetta:{px:'casetta',slow:2}, luminarie:{px:'luminarie',slow:2},
+  cone:{px:'cone'}, barrier:{px:'barrier'}, dumpster:{px:'dumpster'}, pothole:{px:'pothole',ox:1,oy:-3},
   crate:   {s:'ext',x:25,y:3,w:1,h:1},
 });
 })();

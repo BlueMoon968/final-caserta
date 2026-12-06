@@ -68,6 +68,7 @@ class Battle{
     const nComp=FC.G.party.length; const scale=1+0.4*nComp;
     this.P=[heroUnit()].concat(FC.G.party.map(compUnit));
     this.E=o.enemies.map((id,i)=>enemyUnit(id,i,o.scale||scale));
+    const mem=FC.G.cmdMem||{}; for(const u of this.P){ const m=mem[u.id]; if(m){ u.lastCmd=m.c; u.lastSkill=m.s; } }
     this.layout();
     this.snapshot=FC.snapshot(); this.heroGay=FC.G.gay; if(window.FAST) this.E.forEach(e=>{ e.hp=(window.FAST===2&&e.eid==='omega')?400:1; });
   }
@@ -88,7 +89,11 @@ class Battle{
   // ---------- loop ----------
   update(){
     this.t++;
-    for(const p of this.pops) p.t++; this.pops=this.pops.filter(p=>p.t<50);
+    if(this.tally){ const T=this.tally; T.t++; if(T.t<=42&&T.t%3===0&&(T.xp||T.gil)) FC.Audio.sfx('tick'); if(T.t===48){ if(T.up) FC.Audio.sfx('level'); else if(T.drops.length) FC.Audio.sfx('item'); }
+      if(T.t>50&&In.hit('a')){ T.closed=true; FC.Audio.sfx('ok'); } else if(T.t<40&&In.hit('a')) T.t=40; }
+    for(const p of this.pops) p.t++; this.pops=this.pops.filter(p=>p.t<56);
+    // barre HP: la scia segue gli HP con un attimo di ritardo
+    for(const u of this.P){ if(u.ghost==null||u.ghost<u.hp){ u.ghost=u.hp; u.gd=0; } else if(u.ghost>u.hp){ if(u.gd<18) u.gd++; else u.ghost=Math.max(u.hp,u.ghost-Math.max(.6,(u.ghost-u.hp)*.07)); } }
     for(const p of this.parts){ p.t++; p.x+=p.vx; p.y+=p.vy; if(p.type!=='heal') p.vy+=.04; } this.parts=this.parts.filter(p=>p.t<p.life); for(const a of this.anims) a.t++; this.anims=this.anims.filter(a=>a.sc?a.t<a.n*2:a.t<20);
     if(this.heroGay && this.t%14===0){ const h=this.P[0]; if(h.alive) this.parts.push(...fxBurst('rainbow',h.x+16,h.y+24).slice(0,2).map(p=>Object.assign(p,{vy:-.5,vx:p.vx*.3}))); }
     if(this.state==='intro'){ if(this.t>40){ this.state='main'; if(this.o.intro) this.runScript(this.o.intro); } return; }
@@ -137,20 +142,21 @@ class Battle{
     cmds.push({id:'difendi',label:'Difendi'});
     if(!this.o.boss && u.hero) cmds.push({id:'fuga',label:'Fuga'});
     u.pose='stand'; u.x=u.hx-8;
-    this.menu={u,level:'cmd',cmds,i:0};
+    // il cursore ricorda l'ultimo comando di ogni eroe
+    let i0=Math.max(0,cmds.findIndex(c=>c.id===u.lastCmd&&!c.dis)); this.menu={u,level:'cmd',cmds,i:i0};
     FC.Audio.sfx('tick');
   }
   updateMenu(){ const m=this.menu, u=m.u;
     const navList=(len)=>{ if(In.nav('down')){ m.i=(m.i+1)%len; FC.Audio.sfx('move'); } if(In.nav('up')){ m.i=(m.i+len-1)%len; FC.Audio.sfx('move'); } };
     if(m.level==='cmd'){ navList(m.cmds.length);
-      if(In.hit('a')){ const c=m.cmds[m.i]; if(c.dis){ FC.Audio.sfx('buzz'); return; } FC.Audio.sfx('ok');
+      if(In.hit('a')){ const c=m.cmds[m.i]; if(c.dis){ FC.Audio.sfx('buzz'); return; } FC.Audio.sfx('ok'); if(c.id!=='pass'&&c.id!=='sup') u.lastCmd=c.id;
         if(c.id==='attacca') this.targetSel('enemy',t=>this.commit({actor:u,kind:'skill',id:'attacca',targets:t}));
         else if(c.id==='difendi') this.commit({actor:u,kind:'defend'});
         else if(c.id==='fuga') this.commit({actor:u,kind:'flee'});
         else if(c.id==='pass') this.commit({actor:u,kind:'pass',targets:this.alive('e')});
         else if(c.id==='sup'){ const sk=D.SKILLS[u.sup]; this.targetSel(sk.tgt,t=>this.commit({actor:u,kind:'skill',id:u.sup,targets:t})); }
         else if(c.id==='skill'){ if(!u.hero){ const sk=D.SKILLS[u.skills[0]]; this.targetSel(sk.tgt,t=>this.commit({actor:u,kind:'skill',id:u.skills[0],targets:t})); }
-          else { m.level='skill'; m.prev=m.i; m.i=0; } }
+          else { m.level='skill'; m.prev=m.i; m.i=Math.min(u.lastSkill|0,u.skills.length-1); } }
         else if(c.id==='item'){ const its=Object.keys(FC.G.items).filter(k=>D.ITEMS[k]&&D.ITEMS[k].use!=='none'); if(!its.length){ FC.Audio.sfx('buzz'); return; } m.level='item'; m.items=its; m.prev=m.i; m.i=0; }
       }
       // cambia turno tra membri pronti (tasto B)
@@ -159,7 +165,7 @@ class Battle{
     if(m.level==='skill'){ const list=u.skills; navList(list.length);
       if(In.hit('b')){ m.level='cmd'; m.i=m.prev; FC.Audio.sfx('back'); return; }
       if(In.hit('a')){ const sk=D.SKILLS[list[m.i]]; if(sk.mp>u.mp){ FC.Audio.sfx('buzz'); return; } FC.Audio.sfx('ok');
-        this.targetSel(sk.tgt,t=>this.commit({actor:u,kind:'skill',id:list[m.i],targets:t}),()=>{ m.level='skill'; }); }
+        u.lastSkill=m.i; this.targetSel(sk.tgt,t=>this.commit({actor:u,kind:'skill',id:list[m.i],targets:t}),()=>{ m.level='skill'; }); }
       return; }
     if(m.level==='item'){ const list=m.items; navList(list.length);
       if(In.hit('b')){ m.level='cmd'; m.i=m.prev; FC.Audio.sfx('back'); return; }
@@ -186,7 +192,9 @@ class Battle{
   commit(a){ const u=a.actor; this.menu=null; this.inputQ.shift(); u.x=u.hx; this.queue.push(a); }
   // ---------- esecuzione ----------
   async showName(n){ if(!n) return; this.msg=n; await FC.wait(26); }
-  pop(u,val,col='w'){ const s=u.side==='e'?{x:u.cx,y:u.y+u.h*.4}:{x:u.x+16,y:u.y+14}; this.pops.push({x:s.x,y:s.y,val:String(val),col,t:0}); }
+  pop(u,val,col='w'){ const s=u.side==='e'?{x:u.cx,y:u.y+u.h*.4}:{x:u.x+8,y:u.y+10};
+    const stack=this.pops.filter(p=>p.u===u&&p.t<30).length; const num=typeof val==='number';
+    this.pops.push({u,x:s.x,y:s.y-stack*9,val:String(val),col,t:0,vx:num?(u.side==='e'?-1:1)*(.35+Math.random()*.35):0,crit:num&&col==='y'}); }
   fx(type,u){ const p=u.side==='e'?{x:u.cx,y:u.cy}:{x:u.x+8,y:u.y+12};
     const FX=FC.FX;
     if(FX&&FX.img[type]){ const m=FX.meta[type]; this.anims.push({sc:FX.img[type],c:m.c,n:m.n,x:p.x,y:p.y,t:0}); }
@@ -326,15 +334,14 @@ class Battle{
     await FC.wait(50);
     if(this.o.noRewards){ this.finish('win'); return; }
     const G=FC.G; G.gil+=gil;
-    let lines=['Vittoria!'];
-    if(xp) lines.push('Esperienza: '+xp); if(gil) lines.push('Guil: '+gil);
-    await FC.say(null,lines.join('   '),{pos:'top'});
-    for(const d of drops){ if(D.EQUIP[d]){ if(!G.owned.includes(d)) G.owned.push(d); } else FC.addItem(d); FC.Audio.sfx('item'); await FC.say(null,'Hai ottenuto: {y}'+FC.itemName(d)+'{w}!',{pos:'top'}); }
-    const up=FC.gainXP(xp);
-    if(up){ FC.Audio.sfx('level'); const s=FC.stats(); await FC.say(null,'{y}'+G.name+'{w} sale al livello '+G.lvl+'! HP '+s.hp+'  ATK '+s.atk+'  MAG '+s.mag,{pos:'top'}); }
+    for(const d of drops){ if(D.EQUIP[d]){ if(!G.owned.includes(d)) G.owned.push(d); } else FC.addItem(d); }
+    // bilancio: i numeri salgono, poi l'eventuale livello con le statistiche prima e dopo
+    const before=FC.stats(), lvl0=G.lvl; const up=FC.gainXP(xp); const after=FC.stats();
+    this.tally={xp,gil,drops,up,lvl0,lvl:G.lvl,before,after,t:0,closed:false};
+    while(!this.tally.closed) await FC.nextFrame();
     this.finish('win');
   }
-  syncBack(){ const G=FC.G; const h=this.P[0]; G.hp=Math.max(h.alive?h.hp:1,1); G.mp=h.mp; for(const p of this.P.slice(1)){ const cs=G.comp[p.comp]; if(cs){ cs.hp=Math.max(p.alive?p.hp:1,1); cs.mp=p.mp; } } }
+  syncBack(){ const G=FC.G; G.cmdMem=G.cmdMem||{}; for(const u of this.P) if(u.lastCmd) G.cmdMem[u.id]={c:u.lastCmd,s:u.lastSkill|0}; const h=this.P[0]; G.hp=Math.max(h.alive?h.hp:1,1); G.mp=h.mp; for(const p of this.P.slice(1)){ const cs=G.comp[p.comp]; if(cs){ cs.hp=Math.max(p.alive?p.hp:1,1); cs.mp=p.mp; } } }
   async defeat(){
     this.state='end'; FC.Audio.play('dark',{restart:true}); await FC.wait(60);
     await FC.say('Lukhà','Ehm. Questo non era nel copione. Facciamo finta di niente: torniamo all\'inizio della battaglia, con HP e MP al massimo.',{style:'purple',pos:'top'});
@@ -373,16 +380,33 @@ class Battle{
     c.drawImage(this.lcv,0,0,W,H);
     // numeri dei danni: stessa densità della scena (2x)
     c.save(); c.scale(2,2);
-    for(const p of this.pops){ const by=p.t<10?-Math.sin(p.t/10*Math.PI)*8:0; const w=Font.width(p.val); Font.draw(c,p.val,Math.max(2,Math.min(LW-2-w,Math.round(p.x-w/2))),Math.round(p.y+by-p.t*.1),p.col); }
+    for(const p of this.pops){ const t=Math.min(p.t,24); const x=p.x+p.vx*t, y=p.y-2.2*t+.09*t*t; const w=Font.width(p.val);
+      c.globalAlpha=p.t>44?Math.max(0,(56-p.t)/12):1;
+      const px=Math.max(2,Math.min(LW-2-w,Math.round(x-w/2))), py=Math.round(y);
+      if(p.crit&&p.t<46){ const cw=Font.width('Critico!'); Font.draw(c,'Critico!',Math.max(2,Math.min(LW-2-cw,Math.round(x-cw/2))),py-10,'o'); }
+      Font.draw(c,p.val,px,py,p.col); c.globalAlpha=1; }
     c.restore();
     // nome dell'azione
     if(this.msg){ const w=Math.min(W-16,Font.width(Font.strip(this.msg))+24); FC.drawWin(c,(W-w)>>1,6,w,20); Font.draw(c,this.msg,((W-w)>>1)+12,11,'w'); }
     this.drawPanel(c);
     if(this.menu) this.drawMenu(c);
+    if(this.tally) this.drawTally(c);
     // transizione d'ingresso a bande
     if(this.t<34){ const k=Math.min(1,this.t/30), n=12, bh=Math.ceil(H/n); c.fillStyle='#000';
       for(let i=0;i<n;i++){ const w=Math.round(W*(1-k)*(1-k)); if(i%2) c.fillRect(W-w,i*bh,w,bh); else c.fillRect(0,i*bh,w,bh); }
       if(this.t<6){ c.fillStyle='rgba(255,255,255,'+(1-this.t/6)+')'; c.fillRect(0,0,W,H); } }
+  }
+  drawTally(c){ const T=this.tally, G=FC.G; const k=Math.min(1,T.t/40);
+    const rows=[]; rows.push(['Esperienza','+'+Math.round(T.xp*k),'c']); rows.push(['Guil','+'+Math.round(T.gil*k),'y']);
+    const drops=T.t>=44?T.drops:[]; const stats=T.up&&T.t>=48?[['HP','hp'],['MP','mp'],['ATK','atk'],['DIF','def'],['MAG','mag'],['VEL','spd']]:[];
+    const w=300, h=40+rows.length*14+drops.length*12+(T.up?20+Math.ceil(6/3)*12:0)+12, x=24, y=Math.max(8,(BH-h)>>1);
+    FC.drawWin(c,x,y,w,h,'gold'); Font.drawC(c,'Vittoria!',x+w/2,y+8,'y');
+    let yy=y+26; rows.forEach(r=>{ Font.draw(c,r[0],x+20,yy,'w'); Font.draw(c,r[1],x+w-20-Font.width(r[1]),yy,r[2]); yy+=14; });
+    drops.forEach(d=>{ Font.draw(c,'Ottenuto: {y}'+FC.itemName(d),x+20,yy,'w',true,w-40); yy+=12; });
+    if(stats.length){ yy+=4; Font.draw(c,Font.fit(G.name,180)+' sale al livello '+T.lvl+'!',x+20,yy,'n',true,w-40); yy+=14;
+      stats.forEach((s,i)=>{ const cx=x+20+(i%3)*90, cy=yy+Math.floor(i/3)*12; const a=T.before[s[1]], b=T.after[s[1]];
+        Font.draw(c,s[0],cx,cy,'g'); Font.draw(c,String(b),cx+30,cy,'w'); if(b>a) Font.draw(c,'+'+(b-a),cx+30+Font.width(String(b))+4,cy,'n'); }); }
+    if(T.t>50&&(T.t>>4)%2) Font.draw(c,FC.keyName('a')+': continua',x+w-20-Font.width(FC.keyName('a')+': continua'),y+h-13,'g');
   }
   drawPanel(c){
     FC.drawWin(c,0,BH,152,H-BH); FC.drawWin(c,150,BH,W-150,H-BH);
@@ -394,6 +418,9 @@ class Battle{
       Font.draw(c,nm,162,y,!u.alive?'r':ready?'y':(u.hero&&this.heroGay?['r','o','y','n','c','p'][(this.t>>3)%6]:'w'),true,112);
       const hc=!u.alive?'r':u.hp<u.maxhp*.25?'y':'w';
       const hs=String(u.hp); Font.draw(c,hs,318-Font.width(hs),y,hc); Font.draw(c,'/'+u.maxhp,320,y,'g');
+      { const bx=270, bw=88, by=y+11, r=Math.max(0,u.hp/u.maxhp), g=Math.max(r,Math.min(1,(u.ghost??u.hp)/u.maxhp));
+        c.fillStyle='#0a0c24'; c.fillRect(bx,by,bw,3); c.fillStyle='#e04040'; c.fillRect(bx,by,Math.round(bw*g),3);
+        c.fillStyle=r<.25?'#f8c040':'#58d070'; c.fillRect(bx,by,Math.round(bw*r),3); c.fillStyle='rgba(255,255,255,.3)'; c.fillRect(bx,by,Math.round(bw*r),1); }
       if(u.maxmp>0){ Font.draw(c,'MP',366,y,'c'); const ms=String(u.mp); Font.draw(c,ms,404-Font.width(ms),y,'w'); }
       // barra ATB
       const fr=Math.min(1,u.atb/1000), bx=412, bw=56;

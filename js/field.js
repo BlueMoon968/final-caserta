@@ -13,7 +13,7 @@ class Field{
     this.grid=M.tiles.map(r=>r.split(''));
     this.w=Math.max(...M.tiles.map(r=>r.length)); this.h=M.tiles.length;
     this.solid=[]; for(let yy=0;yy<this.h;yy++){ this.solid[yy]=[]; for(let xx=0;xx<this.w;xx++){ const ch=this.grid[yy][xx]||' '; const L=(M.legend||{})[ch]||FC.LEGEND[ch]; this.solid[yy][xx]=!L||!!L.s; } }
-    this.baked=FC.RTP&&FC.RTP.ready?FC.RTP.bake(this):null;
+    this.baked=FC.RTP&&FC.RTP.ready?FC.RTP.bake(this):null; this.lights=null; this.lightsReady=false;
     this.props=(M.props||[]).filter(p=>!p.cond||p.cond());
     for(const p of this.props){ if(p.solid) for(const [dx,dy] of p.solid){ const xx=p.x+dx, yy=p.y+dy; if(this.solid[yy]) this.solid[yy][xx]=true; } }
     for(const o of (M.open||[])){ if(!o.cond||o.cond()) this.solid[o.y][o.x]=false; }
@@ -126,6 +126,9 @@ class Field{
     list.sort((a,b)=>a.y-b.y); for(const o of list) o.fn();
     // sovrapposizioni (tetti sopra)
     if(M.over){ for(const o of M.over){ const img=FC.Tiles.prop(o.p,this.t>>4); if(img) C.drawImage(img,o.x*TS+(o.ox||0)-cx,o.y*TS+(o.oy||0)-cy); } }
+    // luce notturna sopra il mondo (calcolata alla prima occasione, dopo il caricamento degli oggetti)
+    if(!this.lightsReady){ this.lightsReady=true; this.lights=FC.RTP&&FC.RTP.lightMap?FC.RTP.lightMap(this):null; }
+    if(this.lights){ C.drawImage(this.lights.dark,-cx,-cy); C.globalCompositeOperation='lighter'; C.globalAlpha=.85+.15*Math.sin(this.t/22); C.drawImage(this.lights.glow,-cx,-cy); C.globalAlpha=1; C.globalCompositeOperation='source-over'; }
     if(z>1) c.drawImage(this.zcv,0,0,SW,SH);
     if(this.snowOn){ c.fillStyle='#ffffff'; for(const s of this.snow) c.fillRect(s.x|0,s.y|0,1,1); }
     if(M.tint){ c.fillStyle=M.tint; c.fillRect(0,0,SW,SH); }
