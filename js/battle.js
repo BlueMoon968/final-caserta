@@ -86,7 +86,7 @@ class Battle{
   update(){
     this.t++;
     for(const p of this.pops) p.t++; this.pops=this.pops.filter(p=>p.t<50);
-    for(const p of this.parts){ p.t++; p.x+=p.vx; p.y+=p.vy; if(p.type!=='heal') p.vy+=.04; } this.parts=this.parts.filter(p=>p.t<p.life); for(const a of this.anims) a.t++; this.anims=this.anims.filter(a=>a.t<20);
+    for(const p of this.parts){ p.t++; p.x+=p.vx; p.y+=p.vy; if(p.type!=='heal') p.vy+=.04; } this.parts=this.parts.filter(p=>p.t<p.life); for(const a of this.anims) a.t++; this.anims=this.anims.filter(a=>a.sc?a.t<a.n*2:a.t<20);
     if(this.heroGay && this.t%14===0){ const h=this.P[0]; if(h.alive) this.parts.push(...fxBurst('rainbow',h.x+16,h.y+24).slice(0,2).map(p=>Object.assign(p,{vy:-.5,vx:p.vx*.3}))); }
     if(this.state==='intro'){ if(this.t>40){ this.state='main'; if(this.o.intro) this.runScript(this.o.intro); } return; }
     if(this.state!=='main') return;
@@ -184,7 +184,11 @@ class Battle{
   // ---------- esecuzione ----------
   async showName(n){ if(!n) return; this.msg=n; await FC.wait(26); }
   pop(u,val,col='w'){ const s=u.side==='e'?{x:u.cx,y:u.y+u.h*.4}:{x:u.x+16,y:u.y+14}; this.pops.push({x:s.x,y:s.y,val:String(val),col,t:0}); }
-  fx(type,u){ const p=u.side==='e'?{x:u.cx,y:u.cy}:{x:u.x+8,y:u.y+12}; const sheet=FC.RM&&FC.RM.ready&&FC.RM.fx(type); if(sheet){ this.anims.push({sheet,x:p.x,y:p.y,t:0}); this.parts.push(...fxBurst(type,p.x,p.y).slice(0,8)); } else this.parts.push(...fxBurst(type,p.x,p.y)); FC.Audio.sfx(type==='slash'?'slash':type==='hit'?'hit':type==='holy'?'magic':type==='rainbow'?'heal':type); if(type==='thunder'||type==='boom') FC.flash=6; }
+  fx(type,u){ const p=u.side==='e'?{x:u.cx,y:u.cy}:{x:u.x+8,y:u.y+12};
+    const FX=FC.FX;
+    if(FX&&FX.img[type]){ const m=FX.meta[type]; this.anims.push({sc:FX.img[type],c:m.c,n:m.n,x:p.x,y:p.y,t:0}); }
+    else { const sheet=FC.RM&&FC.RM.ready&&FC.RM.fx(type); if(sheet){ this.anims.push({sheet,x:p.x,y:p.y,t:0}); this.parts.push(...fxBurst(type,p.x,p.y).slice(0,8)); } else this.parts.push(...fxBurst(type,p.x,p.y)); }
+    FC.Audio.sfx(type==='slash'?'slash':type==='hit'?'hit':type==='holy'?'magic':type==='rainbow'?'heal':type); if(type==='thunder'||type==='boom') FC.flash=6; }
   async stepIn(u){ if(u.side!=='p') { for(let i=0;i<3;i++){ u.flash=true; await FC.wait(4); u.flash=false; await FC.wait(4); } return; } for(let i=0;i<6;i++){ u.x-=2; await FC.nextFrame(); } }
   async stepOut(u){ if(u.side!=='p') return; for(let i=0;i<6;i++){ u.x+=2; await FC.nextFrame(); } u.x=u.hx; u.pose=this.lowHP(u)?'kneel':'stand'; }
   lowHP(u){ return u.hp<u.maxhp*.25; }
@@ -353,9 +357,9 @@ class Battle{
       FC.drawBattlePose(c,b[pose]||b.stand,Math.round(u.x)-8,Math.round(u.y)-8+(pose==='dead'?4:0));
       if(u.st.defend&&u.alive){ c.fillStyle='#80c0ff80'; c.fillRect(u.x-2,u.y+6,3,20); }
     }
-    if(this.giuvann){ const b=FC.Chars.battle({skin:2,hair:'corti',hairColor:'grigio',beard:'baffi',acc:'coppola'},'civile'); FC.drawBattlePose(c,b.victory,this.giuvann.x,this.giuvann.y); }
+    if(this.giuvann){ const b=FC.Chars.battle({npc:'giuvann',skin:2,hair:'corti',hairColor:'grigio',beard:'baffi',acc:'coppola'},'civile'); FC.drawBattlePose(c,b.victory,this.giuvann.x,this.giuvann.y); }
     // particelle
-    for(const a of this.anims){ const f=Math.min(3,a.t>>2); c.drawImage(a.sheet,f*32,0,32,32,Math.round(a.x-16),Math.round(a.y-16),32,32); }
+    for(const a of this.anims){ if(a.sc){ const f=Math.min(a.n-1,a.t>>1); c.drawImage(a.sc,f*a.c,0,a.c,a.c,Math.round(a.x-a.c/2),Math.round(a.y-a.c/2),a.c,a.c); continue; } const f=Math.min(3,a.t>>2); c.drawImage(a.sheet,f*32,0,32,32,Math.round(a.x-16),Math.round(a.y-16),32,32); }
     for(const p of this.parts){ c.fillStyle=p.c; const s=p.type==='boom'?2:1; c.fillRect(p.x|0,p.y|0,s,s); if(p.type==='thunder'&&p.t<6){ c.fillRect(p.x|0,0,1,p.y|0); } }
     // numeri
     for(const p of this.pops){ const by=p.t<10?-Math.sin(p.t/10*Math.PI)*8:0; const w=Font.width(p.val); Font.draw(c,p.val,Math.max(2,Math.min(W-2-w,Math.round(p.x-w/2))),Math.round(p.y+by-p.t*.1),p.col); }
@@ -370,8 +374,8 @@ class Battle{
     const groups={}; this.alive('e').forEach(u=>groups[u.name]=(groups[u.name]||0)+1);
     Object.keys(groups).forEach((n,i)=>{ const s=groups[n]>1?n+' x'+groups[n]:n; const lines=Font.wrap(s,78); lines.slice(0,2).forEach((l,j)=>Font.draw(c,l,8,BH+7+i*22+j*10,'w')); });
     this.P.forEach((u,i)=>{ const y=BH+7+i*22; const ready=this.menu&&this.menu.u===u;
-      const nm=Font.width(u.name)>70?u.name.slice(0,12)+'.':u.name;
-      Font.draw(c,nm,96,y,!u.alive?'r':ready?'y':(u.hero&&this.heroGay?['r','o','y','n','c','p'][(this.t>>3)%6]:'w'));
+      let nm=u.name; if(Font.width(nm,true)>72){ while(nm.length>3&&Font.width(nm+'.',true)>72) nm=nm.slice(0,-1); nm=nm.trimEnd()+'.'; }
+      Font.draw(c,nm,96,y,!u.alive?'r':ready?'y':(u.hero&&this.heroGay?['r','o','y','n','c','p'][(this.t>>3)%6]:'w'),true,72);
       const hc=!u.alive?'r':u.hp<u.maxhp*.25?'y':'w';
       Font.draw(c,String(u.hp).padStart(4,' '),172,y,hc); Font.draw(c,'/'+u.maxhp,194,y,'g');
       // ATB

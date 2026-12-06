@@ -69,7 +69,7 @@ class Title{ constructor(){ this.t=0; this.i=0; this.opts=['Inizia l\'avventura'
     { const tg='Eleven heroes. Eleven treasures. No parking.'; Font.drawC(c,tg,128,H-12,'g'); } } }
 FC.Title=Title;
 // ---------- CREDITI ----------
-const CRED=['FINAL CASERTA','The Age of Dissestus','','Un regalo di Natale di Luca','per i suoi amici','','Storia, satira e caffè: Luca (Lukhà)','Codice, musica e integrazione grafica: Claude','Grafica Pixel Remaster: commissionata da Luca','Boss originali: SpriteCook','Ispirato ai Final Fantasy dell\'era 16 bit','','Con la partecipazione straordinaria di','Giuvann \'O Parcheggiator','e di undici eroi:','Alessandro, Andrii, Emanuele, Giovanni,','Giuseppe, Ivan, Matteo, Mauroloner,','Pasquale, Raffaele, Raff','','Nessun parcheggio è stato trovato','durante lo sviluppo di questo gioco.','','Tutti i personaggi sono parodie affettuose.','Caserta, in provincia di Caserta.','','Buon Natale!'];
+const CRED=['FINAL CASERTA','The Age of Dissestus','','Un regalo di Natale di Luca','per i suoi amici','','Storia, satira e caffè: Luca (Lukhà)','Codice, musica e integrazione grafica: Claude','Grafica Pixel Remaster: commissionata da Luca','Tile: OpenRTP di finalbossblues (CC0)','Personaggi: Memoria di SeraphCircle','Effetti: SC Pixel Animation di SeraphCircle','Font: Final Fantasy IV SNES (wfonts)','Boss originali: SpriteCook','Ispirato ai Final Fantasy dell\'era 16 bit','','Con la partecipazione straordinaria di','Giuvann \'O Parcheggiator','e di undici eroi:','Alessandro, Andrii, Emanuele, Giovanni,','Giuseppe, Ivan, Matteo, Mauroloner,','Pasquale, Raffaele, Raff','','Nessun parcheggio è stato trovato','durante lo sviluppo di questo gioco.','','Tutti i personaggi sono parodie affettuose.','Caserta, in provincia di Caserta.','','Buon Natale!'];
 class Credits{ constructor(end,after){ this.t=0; this.end=end; this.after=after; } enter(){ FC.Audio.play(this.end?'xmas':'title'); }
   update(){ this.t++; if((this.t>60&&(In.hit('a')||In.hit('b')))||this.t>CRED.length*30+300){ if(this.after) this.after(); else FC.replace(new Title()); } }
   draw(c){ drawTitleBG(c,this.t); drawSnow(c); c.fillStyle='rgba(0,0,20,.5)'; c.fillRect(0,0,W,H);
@@ -173,10 +173,10 @@ class ClassSel{ constructor(p,gay){ this.p=p; this.gay=gay; this.i=0; this.t=0; 
     const k=D.CLASS_ORDER[this.i], cl=D.CLASSES[k]; const look={skin:1,hair:'corti',hairColor:'castano',beard:'nessuna',acc:'classe',outfit:0};
     FC.drawWin(c,116,24,140,96); const b=FC.Chars.battle(look,k); FC.drawBattlePose(c,b[['stand','cast'][(this.t>>6)%2]],198,62); FC.drawBattlePose(c,b.strike,138,62);
     const s=cl.s; const rows=[['HP',s.hp,260],['MP',s.mp,80],['ATK',s.atk,26],['DIF',s.def,18],['MAG',s.mag,26],['VEL',s.spd,20]];
-    FC.drawWin(c,0,122,W,102); rows.forEach(([n,v,mx],i)=>{ const y=128+i*11; const vv=this.gay?Math.round(v*1.1):v; Font.draw(c,n,8,y,'y'); Font.draw(c,String(vv),32,y,'w'); c.fillStyle='#101030'; c.fillRect(56,y+2,70,5); c.fillStyle=this.gay?['#ff5050','#ffa030','#ffe040','#50e050','#50a0ff','#c050ff'][i]:'#60a0f0'; c.fillRect(56,y+2,Math.round(70*Math.min(1,vv/mx)),5); });
-    Font.wrap(cl.desc,118).forEach((l,i)=>Font.draw(c,l,134,128+i*11,'w'));
-    const sk=cl.skills.map(x=>D.SKILLS[x].name).join(', '); Font.wrap('Abilità: '+sk,118).forEach((l,i)=>Font.draw(c,l,134,172+i*11,'c'));
-    Font.draw(c,'Suprema: '+D.SKILLS[cl.sup].name,8,196,'p'); } }
+    FC.drawWin(c,0,122,W,102); rows.forEach(([n,v,mx],i)=>{ const y=128+i*11; const vv=this.gay?Math.round(v*1.1):v; Font.draw(c,n,8,y,'y'); Font.draw(c,String(vv),36,y,'w'); c.fillStyle='#101030'; c.fillRect(62,y+2,64,5); c.fillStyle=this.gay?['#ff5050','#ffa030','#ffe040','#50e050','#50a0ff','#c050ff'][i]:'#60a0f0'; c.fillRect(62,y+2,Math.round(64*Math.min(1,vv/mx)),5); });
+    const dl=Font.wrap(cl.desc,116); const lh=dl.length>5?10:11; dl.slice(0,6).forEach((l,i)=>Font.draw(c,l,134,128+i*lh,'w'));
+    const sk=cl.skills.map(x=>D.SKILLS[x].name).join(', '); Font.draw(c,'Abilità: '+sk,8,196,'c',true,240);
+    Font.draw(c,'Suprema: '+D.SKILLS[cl.sup].name,8,207,'p',true,240); } }
 // ---------- PERSONALIZZAZIONE ----------
 const HAIRSTYLES=[['corti','Corti'],['spettinati','Spettinati'],['lunghi','Lunghi'],['cresta','Cresta'],['codino','Codino'],['ricci','Ricci'],['calvo','Calvo']];
 const HAIRCOLS=[['nero','Neri'],['castano','Castani'],['biondo','Biondi'],['rosso','Rossi'],['grigio','Grigi'],['bianco','Bianchi'],['blu','Blu'],['rosa','Rosa'],['verde','Verdi']];
@@ -190,9 +190,24 @@ class Custom{ constructor(p,gay,cls){ this.p=p; this.gay=gay; this.cls=cls; this
       ['Barba',()=>BEARDS.find(h=>h[0]===this.look.beard)[1],d=>{ this.showHead(); const i=BEARDS.findIndex(h=>h[0]===this.look.beard); this.look.beard=BEARDS[(i+d+BEARDS.length)%BEARDS.length][0]; }],
       ['Abito',()=>FC.Chars.OUTFITS[this.cls][this.look.outfit].name,d=>{ this.look.outfit=(this.look.outfit+d+4)%4; }],
       ['Accessorio',()=>ACCS.find(h=>h[0]===this.look.acc)[1],d=>{ const i=ACCS.findIndex(h=>h[0]===this.look.acc); this.look.acc=ACCS[(i+d+ACCS.length)%ACCS.length][0]; }],
-      ['Casuale!',()=>'',()=>{ this.random(); }],['Conferma',()=>'',null]]; }
-  showHead(){ if(this.look.acc==='classe'){ this.look.acc='nessuno'; FC.notify('Copricapo tolto: ora si vedono capelli e barba',120); } }
-  random(){ this.look.skin=FC.rnd(0,4); this.look.hair=FC.pick(HAIRSTYLES)[0]; this.look.hairColor=FC.pick(HAIRCOLS)[0]; this.look.beard=FC.pick(BEARDS)[0]; this.look.outfit=FC.rnd(0,3); this.look.acc=FC.pick(ACCS)[0]; }
+      ['Casuale!',()=>'',()=>{ this.random(); }],['Conferma',()=>'',null]];
+    if(FC.MEM&&FC.MEM.ready) this.memRows(); }
+  // personalizzazione per gli sprite Memoria: aspetto, colore capelli, carnagione, abito
+  memRows(){ const M=FC.MEM, H=M.HERO[this.cls]||[]; const L=this.look;
+    Object.assign(L,{aspect:0,hairColor:'orig',skinTone:-1,outfit:0});
+    const HC=[['orig','Originale']].concat(HAIRCOLS), SK=['Originale','Chiara','Rosata','Olivastra','Ambrata','Scura'];
+    const hasHair=()=>{ const g=M.G[H[L.aspect|0]]; return g&&g.hair&&g.hair.length; };
+    const cyc=(v,d,n)=>(v+d+n)%n;
+    this.rows=[];
+    if(H.length>1) this.rows.push(['Aspetto',()=>'Variante '+((L.aspect|0)+1)+' di '+H.length,d=>{ L.aspect=cyc(L.aspect|0,d,H.length); if(!hasHair()) L.hairColor='orig'; }]);
+    this.rows.push(['Colore capelli',()=>hasHair()?HC.find(h=>h[0]===L.hairColor)[1]:'Coperti (copricapo)',d=>{ if(!hasHair()){ FC.Audio.sfx('buzz'); return; } const i=HC.findIndex(h=>h[0]===L.hairColor); L.hairColor=HC[cyc(i,d,HC.length)][0]; }]);
+    this.rows.push(['Carnagione',()=>SK[L.skinTone+1],d=>{ L.skinTone=cyc(L.skinTone+1,d,SK.length)-1; }]);
+    this.rows.push(['Abito',()=>M.OUTFIT_NAMES[L.outfit|0],d=>{ L.outfit=cyc(L.outfit|0,d,M.OUTFIT_NAMES.length); }]);
+    this.rows.push(['Casuale!',()=>'',()=>{ this.random(); }],['Conferma',()=>'',null]);
+    this.mem=true; }
+  showHead(){ if(this.mem) return; if(this.look.acc==='classe'){ this.look.acc='nessuno'; FC.notify('Copricapo tolto: ora si vedono capelli e barba',120); } }
+  random(){ if(this.mem){ const M=FC.MEM, H=M.HERO[this.cls]||[], L=this.look; L.aspect=FC.rnd(0,H.length-1); const g=M.G[H[L.aspect]]; L.hairColor=g&&g.hair&&g.hair.length&&Math.random()<.7?FC.pick(HAIRCOLS)[0]:'orig'; L.skinTone=FC.rnd(-1,4); L.outfit=FC.rnd(0,3); return; }
+    this.look.skin=FC.rnd(0,4); this.look.hair=FC.pick(HAIRSTYLES)[0]; this.look.hairColor=FC.pick(HAIRCOLS)[0]; this.look.beard=FC.pick(BEARDS)[0]; this.look.outfit=FC.rnd(0,3); this.look.acc=FC.pick(ACCS)[0]; }
   update(){ this.t++; const n=this.rows.length;
     if(In.nav('down')){ this.i=(this.i+1)%n; FC.Audio.sfx('move'); } if(In.nav('up')){ this.i=(this.i+n-1)%n; FC.Audio.sfx('move'); }
     const r=this.rows[this.i];
@@ -206,19 +221,22 @@ class Custom{ constructor(p,gay,cls){ this.p=p; this.gay=gay; this.cls=cls; this
     await FC.startField('casa',4,4,'down'); }
   draw(c){ drawTitleBG(c,this.t); FC.drawWin(c,0,0,W,22); Font.draw(c,'Personalizza il tuo eroe - '+D.CLASSES[this.cls].name+(this.gay?' Gay':''),8,6,'y');
     FC.drawWin(c,0,24,120,124); const fr=FC.Chars.field(this.look,this.cls); const dirs=['down','left','up','right']; const dd=dirs[(this.t>>6)%4]; const k=(this.t>>3)%4;
-    const f0=fr[dd][k%fr[dd].length]; const big=FC.Chars.OX?1:0;
+    const f0=fr[dd][k%fr[dd].length];
+    if(this.mem){ c.save(); c.imageSmoothingEnabled=false; c.drawImage(f0,8,2,32,46,4,34,64,92); c.restore();
+      const b=FC.Chars.battle(this.look,this.cls); FC.drawBattlePose(c,b[['stand','stand','strike','cast'][(this.t>>5)%4]],78,92); }
+    else { const big=FC.Chars.OX?1:0;
     c.save(); c.imageSmoothingEnabled=false; c.drawImage(f0,big?6:12,big?26:36,f0.width*2,f0.height*2); c.restore();
     const sy=big?38:48; c.drawImage(fr.down[0],big?56:52,sy); c.drawImage(fr.left[(this.t>>4)%3],big?76:72,sy); c.drawImage(fr.up[0],big?96:92,sy);
-    const b=FC.Chars.battle(this.look,this.cls); FC.drawBattlePose(c,b[['stand','stand','strike','cast'][(this.t>>5)%4]],62,104);
+    const b=FC.Chars.battle(this.look,this.cls); FC.drawBattlePose(c,b[['stand','stand','strike','cast'][(this.t>>5)%4]],62,104); }
     FC.drawWin(c,120,24,136,124); this.rows.forEach((r,i)=>{ const y=30+i*14; Font.draw(c,r[0],134,y,r[0]==='Conferma'?'y':r[0]==='Casuale!'?'c':'g'); });
     const cur=this.rows[this.i]; const vv=cur[1](); FC.drawWin(c,0,150,W,74); if(vv) { Font.draw(c,cur[0]+':',8,158,'y'); Font.draw(c,'< '+vv+' >',8+Font.width(cur[0]+': '),158,'w'); }
     FC.drawHand(c,122,30+this.i*14);
-    Font.draw(c,FC.touch?'Croce sinistra/destra per cambiare.':'Frecce sinistra/destra per cambiare.',8,172,'g'); Font.draw(c,'Gli accessori sono solo stile.',8,182,'g');
+    Font.draw(c,FC.touch?'Croce sinistra/destra per cambiare.':'Frecce sinistra/destra per cambiare.',8,172,'g'); Font.draw(c,this.mem?'Le scelte sono solo estetiche.':'Gli accessori sono solo stile.',8,182,'g');
     Font.draw(c,(this.gay?this.p.gay:this.p.name)+', '+D.CLASSES[this.cls].name+(this.gay?' Gay':''),8,200,this.gay?'p':'y'); } }
 
 // avvio mappa
 FC.startField=async(map,x,y,dir)=>{
   await FC.fade(1,16); const f=new FC.Field(); FC.field=f; FC.replace(f); f.busy=true; await f.load(map,x,y,dir); await FC.fade(0,16); f.busy=false; await f.runEnter();
 };
-FC.Boot=Boot;
+FC.Boot=Boot; FC.Custom=Custom; FC.ClassSel=ClassSel;
 })();

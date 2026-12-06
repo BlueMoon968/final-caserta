@@ -13,10 +13,11 @@ class Field{
     this.grid=M.tiles.map(r=>r.split(''));
     this.w=Math.max(...M.tiles.map(r=>r.length)); this.h=M.tiles.length;
     this.solid=[]; for(let yy=0;yy<this.h;yy++){ this.solid[yy]=[]; for(let xx=0;xx<this.w;xx++){ const ch=this.grid[yy][xx]||' '; const L=(M.legend||{})[ch]||FC.LEGEND[ch]; this.solid[yy][xx]=!L||!!L.s; } }
+    this.baked=FC.RTP&&FC.RTP.ready?FC.RTP.bake(this):null;
     this.props=(M.props||[]).filter(p=>!p.cond||p.cond());
     for(const p of this.props){ if(p.solid) for(const [dx,dy] of p.solid){ const xx=p.x+dx, yy=p.y+dy; if(this.solid[yy]) this.solid[yy][xx]=true; } }
     for(const o of (M.open||[])){ if(!o.cond||o.cond()) this.solid[o.y][o.x]=false; }
-    this.npcs=(M.npcs||[]).filter(n=>!n.cond||n.cond()).map(n=>Object.assign({},n,{fx:n.x*TS,fy:n.y*TS,dir:n.dir||'down',mv:0,tw:FC.rnd(60,200),ox:n.x,oy:n.y}));
+    this.npcs=(M.npcs||[]).filter(n=>!n.cond||n.cond()).map(n=>Object.assign({},n,{look:n.look&&!n.look.comp&&!n.look.npc&&!n.look.spr?Object.assign({npc:n.id},n.look):n.look,fx:n.x*TS,fy:n.y*TS,dir:n.dir||'down',mv:0,tw:FC.rnd(60,200),ox:n.x,oy:n.y}));
     this.foes=(M.foes||[]).filter(f=>!FC.G.killed[id+':'+f.key]&&(!f.cond||f.cond())).map(f=>Object.assign({},f,{fx:f.x*TS,fy:f.y*TS}));
     this.updateFollowers();
     FC.Audio.play(typeof M.music==='function'?M.music():M.music);
@@ -105,12 +106,13 @@ class Field{
     c.fillStyle=M.bgColor||'#000'; c.fillRect(0,0,W,H);
     const f=(this.t>>5);
     const x0=Math.max(0,Math.floor(cx/TS)), y0=Math.max(0,Math.floor(cy/TS)), x1=Math.min(this.w,x0+18), y1=Math.min(this.h,y0+16);
-    for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++){ const ch=this.grid[y][x]; if(ch===undefined||ch===' ') continue; const L=(M.legend||{})[ch]||FC.LEGEND[ch]; if(!L) continue;
+    if(this.baked) c.drawImage(this.baked[f%this.baked.length],-cx,-cy);
+    else for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++){ const ch=this.grid[y][x]; if(ch===undefined||ch===' ') continue; const L=(M.legend||{})[ch]||FC.LEGEND[ch]; if(!L) continue;
       if(L.under) c.drawImage(FC.Tiles.get(L.under,f),x*TS-cx,y*TS-cy);
       c.drawImage(FC.Tiles.get(L.t,f),x*TS-cx,y*TS-cy); }
     // lista ordinata per y
     const list=[];
-    for(const p of this.props){ const img=FC.Tiles.prop(typeof p.p==='function'?p.p():p.p,(this.t>>(p.slow?5:4))); if(!img) continue; const bx=p.x*TS+(p.ox||0), by=(p.y+1)*TS+(p.oy||0); list.push({y:by-(p.flat?100:0)+(p.z||0),fn:()=>c.drawImage(img,bx-cx,by-img.height-cy)}); }
+    for(const p of this.props){ const img=FC.Tiles.prop(typeof p.p==='function'?p.p():p.p,(this.t>>(p.slow?5:4))); if(!img) continue; const bx=p.x*TS+(p.ox||0)+(img._ox||0), by=(p.y+1)*TS+(p.oy||0)+(img._oy||0); list.push({y:by-(p.flat?100:0)+(p.z||0)-(img._oy||0),fn:()=>c.drawImage(img,bx-cx,by-img.height-cy)}); }
     for(const n of this.npcs){ if(n.hidden) continue; list.push({y:n.fy+TS,fn:()=>this.drawActor(c,n,n.fx-cx,n.fy-cy)}); }
     for(const fo of this.foes){ const img=FC.Monsters.get(fo.spr||D.ENEMIES[fo.battle[0]].spr); list.push({y:fo.fy+TS,fn:()=>{ const s=Math.min(1,22/Math.max(img.width,img.height)); const w=img.width*s,h=img.height*s; const bob=Math.sin(this.t/10+fo.x)*1.5; c.drawImage(img,Math.round(fo.fx-cx+8-w/2),Math.round(fo.fy-cy+14-h+bob),Math.round(w),Math.round(h)); }}); }
     this.follow.slice().reverse().forEach(fl=>list.push({y:fl.fy+TS-.5,fn:()=>{ const fr=FC.Chars.field(fl.look,fl.cls); const v=fr[fl.dir]; const moving=this.moving; const k=moving?(this.moving<8?((this.step%2)?1:Math.min(2,v.length-1)):0):0; c.drawImage(v[k],Math.round(fl.fx-cx-FC.Chars.OX),Math.round(fl.fy-cy-FC.Chars.OY)); }}));

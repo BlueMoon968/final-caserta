@@ -145,4 +145,13 @@ Il pacchetto grafico è stato integrato senza toccare storia, dialoghi, bilancia
 
 Limiti noti: la posa "in ginocchio" dei compagni è ricavata dalla posa accovacciata; alcune pose di attacco/magia hanno l'effetto già disegnato nello sprite; i corpi degli NPC derivano dai modelli di classe; alcuni oggetti di scena (ring, palco, cantiere, orologio, statuina) sono rielaborazioni dei vecchi.
 
+## Grafica OpenRTP e personaggi Memoria
+
+- **Tile delle mappe:** [OpenRTP Tiles](https://finalbossblues.itch.io/openrtp-tiles) di finalbossblues, licenza CC0. I chipset sono in `assets/rtp/` (`ext`, `int`, `dun`, `wld`); `extra.png` contiene facciate, finestre e tetti composti a partire da quei tile. `js/rtp.js` gestisce gli autotile in stile RPG Maker 2000 (bordi calcolati) e disegna ogni mappa una volta al caricamento; `js/rtp_defs.js` dice quale pezzo usa ogni tile del gioco. Asfalto, strisce blu, attraversamenti e alcuni oggetti moderni restano quelli del pacchetto Remaster.
+- **Personaggi:** set "Memoria" di SeraphCircle (fogli in `assets/chars/`, pose di battaglia in `assets/chars/sv/`). `js/memoria.js` sceglie lo sprite per eroe, compagni e PNG e ricolora capelli, pelle e abito usando `assets/chars/groups.json`.
+- **Effetti di battaglia:** "SC Pixel Animation - Essentials" di SeraphCircle (`assets/fx/`).
+- **Licenza SeraphCircle:** uso consentito nei giochi, anche commerciali; vietato ridistribuire i file come pacchetto di asset a sé stante.
+- **Personalizzazione:** con i nuovi sprite si sceglie aspetto (dove la classe ha più varianti), colore dei capelli (se non coperti da cappello o elmo), carnagione e colori dell'abito. Acconciatura, barba e accessori non esistono più, perché gli sprite sono disegnati interi.
+- Se qualcosa non si carica, il gioco torna da solo alla grafica precedente.
+
 Buon Natale!
