@@ -18,8 +18,10 @@ FC.bigText=bigText;
 // cielo + Reggia
 let titleBG=null;
 function drawTitleBG(c,t,crystalCol){
-  if(FC.RM&&FC.RM.ready){
-    c.drawImage(FC.RM.bg('title'),0,0); c.fillStyle='rgba(4,6,30,.28)'; c.fillRect(0,0,W,H);
+  const wide=FC.Wide&&FC.Wide.title();
+  if(wide||(FC.RM&&FC.RM.ready)){
+    if(wide){ c.drawImage(wide,-FC.LX,-FC.LY); c.fillStyle='rgba(4,6,30,.22)'; c.fillRect(-FC.LX,-FC.LY,FC.W,FC.H); }
+    else { c.drawImage(FC.RM.bg('title'),0,0); c.fillStyle='rgba(4,6,30,.28)'; c.fillRect(-FC.LX,-FC.LY,FC.W,FC.H); }
     const cr=FC.RM.ui(crystalCol?'hydralis_off':'hydralis_blue'); const cy=Math.round(112+Math.sin(t/40)*2);
     c.globalAlpha=.22+.1*Math.sin(t/25); c.fillStyle=crystalCol?'#a0a0c0':'#80c0ff'; c.beginPath(); c.arc(128,cy+22,22,0,7); c.fill(); c.globalAlpha=1;
     c.drawImage(cr,116,cy); return; }
@@ -37,18 +39,18 @@ function drawTitleBG(c,t,crystalCol){
   c.fillStyle=col[0]; c.beginPath(); c.moveTo(cx,cy-20); c.lineTo(cx+9,cy-2); c.lineTo(cx,cy+20); c.lineTo(cx-9,cy-2); c.fill();
   c.fillStyle=col[1]; c.beginPath(); c.moveTo(cx,cy-20); c.lineTo(cx-9,cy-2); c.lineTo(cx,cy+20); c.fill(); c.fillStyle=col[2]; c.fillRect(cx-3,cy-10,2,10);
 }
-const snow=[]; function drawSnow(c){ if(snow.length<60&&Math.random()<.4) snow.push({x:Math.random()*W,y:-2,v:.2+Math.random()*.4}); c.fillStyle='#fff'; for(const s of snow){ s.y+=s.v; s.x+=Math.sin((s.y+s.v*99)/20)*.2; c.fillRect(s.x|0,s.y|0,1,1); } for(let i=snow.length-1;i>=0;i--) if(snow[i].y>H) snow.splice(i,1); }
+const snow=[]; function drawSnow(c){ if(snow.length<110&&Math.random()<.6) snow.push({x:Math.random()*FC.W-FC.LX,y:-FC.LY-2,v:.2+Math.random()*.4}); c.fillStyle='#fff'; for(const s of snow){ s.y+=s.v; s.x+=Math.sin((s.y+s.v*99)/20)*.2; c.fillRect(s.x|0,s.y|0,1,1); } for(let i=snow.length-1;i>=0;i--) if(snow[i].y>FC.H-FC.LY) snow.splice(i,1); }
 
 // ---------- BOOT ----------
 class Boot{ constructor(){ this.t=0; }
   update(){ this.t++; if(this.t>20&&(In.hit('a')||In.hit('b')||In.hit('menu')||this.clicked)){ FC.Audio.unlock(); FC.replace(new Prologue()); } }
-  draw(c){ c.fillStyle='#000'; c.fillRect(0,0,W,H); FC.drawMoon(c,124,80); Font.drawC(c,'Un gioco di Luca',128,98,'p');
+  draw(c){ c.fillStyle='#000'; c.fillRect(-FC.LX,-FC.LY,FC.W,FC.H); FC.drawMoon(c,124,80); Font.drawC(c,'Un gioco di Luca',128,98,'p');
     const s=FC.touch?'Tocca lo schermo':'Premi un tasto'; if((this.t>>5)&1) Font.drawC(c,s,128,150,'w'); Font.drawC(c,'Natale 2026 - finalcaserta.bluemoon.moe',128,200,'g'); } }
 // ---------- PROLOGO ----------
 const PRO=['Un tempo, nelle fertili pianure di Terra Laboris,','sorgeva un regno di incomparabile bellezza.','','Protetto dal potere del Cristallo Hydralis,','Casertan prosperava sotto la guida','dei grandi sovrani Borbon.','','I suoi palazzi erano magnifici.','Le sue fontane erano maestose.','Le sue strade...','','...Beh, le sue strade non sono mai state','particolarmente belle.','','Ma questo non è importante.','','Oggi, un\'antica oscurità minaccia il regno.','Il Cristallo si è spento. La Reggia è caduta.','Il debito pubblico ha raggiunto','livelli inimmaginabili.','','Mancano poche ore al Natale.','','E soltanto un eroe potrà riportare','la speranza tra queste terre.'];
 class Prologue{ constructor(){ this.t=0; } enter(){ FC.Audio.play('title'); }
   update(){ this.t++; if(In.hit('a')||In.hit('b')||In.hit('menu')||this.t>PRO.length*36+340){ FC.replace(new Title()); } }
-  draw(c){ drawTitleBG(c,this.t,['#404060','#606080','#9090b0']); c.fillStyle='rgba(0,0,0,.55)'; c.fillRect(0,0,W,H);
+  draw(c){ drawTitleBG(c,this.t,['#404060','#606080','#9090b0']); c.fillStyle='rgba(0,0,0,.55)'; c.fillRect(-FC.LX,-FC.LY,FC.W,FC.H);
     const y0=H+10-this.t*.42; PRO.forEach((l,i)=>{ const y=y0+i*12; if(y>-10&&y<H) Font.drawC(c,l,128,Math.round(y),'w'); });
     { const sk=FC.keyName('a')+': salta'; Font.draw(c,sk,W-8-Font.width(sk),H-12,'g'); } } }
 // ---------- TITOLO ----------
@@ -72,7 +74,7 @@ FC.Title=Title;
 const CRED=['FINAL CASERTA','The Age of Dissestus','','Un regalo di Natale di Luca','per i suoi amici','','Storia, satira e caffè: Luca (Lukhà)','Codice, musica e integrazione grafica: Claude','Grafica Pixel Remaster: commissionata da Luca','Tile: OpenRTP di finalbossblues (CC0)','Personaggi: Memoria di SeraphCircle','Effetti: SC Pixel Animation di SeraphCircle','Font: Final Fantasy IV SNES (wfonts)','Boss originali: SpriteCook','Ispirato ai Final Fantasy dell\'era 16 bit','','Con la partecipazione straordinaria di','Giuvann \'O Parcheggiator','e di undici eroi:','Alessandro, Andrii, Emanuele, Giovanni,','Giuseppe, Ivan, Matteo, Mauroloner,','Pasquale, Raffaele, Raff','','Nessun parcheggio è stato trovato','durante lo sviluppo di questo gioco.','','Tutti i personaggi sono parodie affettuose.','Caserta, in provincia di Caserta.','','Buon Natale!'];
 class Credits{ constructor(end,after){ this.t=0; this.end=end; this.after=after; } enter(){ FC.Audio.play(this.end?'xmas':'title'); }
   update(){ this.t++; if((this.t>60&&(In.hit('a')||In.hit('b')))||this.t>CRED.length*30+300){ if(this.after) this.after(); else FC.replace(new Title()); } }
-  draw(c){ drawTitleBG(c,this.t); drawSnow(c); c.fillStyle='rgba(0,0,20,.5)'; c.fillRect(0,0,W,H);
+  draw(c){ drawTitleBG(c,this.t); drawSnow(c); c.fillStyle='rgba(0,0,20,.5)'; c.fillRect(-FC.LX,-FC.LY,FC.W,FC.H);
     const y0=H-this.t*.45; CRED.forEach((l,i)=>{ const y=y0+i*13; if(y>-10&&y<H) Font.drawC(c,l,128,Math.round(y),i===0?'y':l.startsWith('e ')||l.startsWith('Alessandro')||l.startsWith('Giuseppe')||l.startsWith('Pasquale')?'c':'w'); }); } }
 FC.Credits=Credits;
 
@@ -171,7 +173,7 @@ class ClassSel{ constructor(p,gay){ this.p=p; this.gay=gay; this.i=0; this.t=0; 
   draw(c){ drawTitleBG(c,this.t); FC.drawWin(c,0,0,W,22); Font.draw(c,'Scegli la tua classe',8,6,'y');
     FC.drawWin(c,0,24,116,96); D.CLASS_ORDER.forEach((k,i)=>Font.draw(c,D.CLASSES[k].name+(this.gay?' Gay':''),18,30+i*14,'w')); FC.drawHand(c,4,30+this.i*14);
     const k=D.CLASS_ORDER[this.i], cl=D.CLASSES[k]; const look={skin:1,hair:'corti',hairColor:'castano',beard:'nessuna',acc:'classe',outfit:0};
-    FC.drawWin(c,116,24,140,96); const b=FC.Chars.battle(look,k); FC.drawBattlePose(c,b[['stand','cast'][(this.t>>6)%2]],198,62); FC.drawBattlePose(c,b.strike,138,62);
+    FC.drawWin(c,116,24,140,96); const b=FC.Chars.battle(look,k); c.save(); c.scale(2,2); FC.drawBattlePose(c,b.strike,65,27); FC.drawBattlePose(c,b[['stand','cast'][(this.t>>6)%2]],97,27); c.restore();
     const s=cl.s; const rows=[['HP',s.hp,260],['MP',s.mp,80],['ATK',s.atk,26],['DIF',s.def,18],['MAG',s.mag,26],['VEL',s.spd,20]];
     FC.drawWin(c,0,122,W,102); rows.forEach(([n,v,mx],i)=>{ const y=128+i*11; const vv=this.gay?Math.round(v*1.1):v; Font.draw(c,n,8,y,'y'); Font.draw(c,String(vv),36,y,'w'); c.fillStyle='#101030'; c.fillRect(62,y+2,64,5); c.fillStyle=this.gay?['#ff5050','#ffa030','#ffe040','#50e050','#50a0ff','#c050ff'][i]:'#60a0f0'; c.fillRect(62,y+2,Math.round(64*Math.min(1,vv/mx)),5); });
     const dl=Font.wrap(cl.desc,116); const lh=dl.length>5?10:11; dl.slice(0,6).forEach((l,i)=>Font.draw(c,l,134,128+i*lh,'w'));
@@ -239,4 +241,5 @@ FC.startField=async(map,x,y,dir)=>{
   await FC.fade(1,16); const f=new FC.Field(); FC.field=f; FC.replace(f); f.busy=true; await f.load(map,x,y,dir); await FC.fade(0,16); f.busy=false; await f.runEnter();
 };
 FC.Boot=Boot; FC.Custom=Custom; FC.ClassSel=ClassSel;
+[Boot,Prologue,Title,Credits,Identity,Pin,AfterLogin,GayName,ClassSel,Custom].forEach(K=>K.prototype.legacy=true);
 })();

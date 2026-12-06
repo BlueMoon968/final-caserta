@@ -564,7 +564,7 @@ const trono={name:'Grande Reggia - Sala del Trono',music:()=>F().dissestus?'trea
  npcs:[{id:'dissestus',x:6,y:5,mon:'dissestus',scale:.45,fixed:true,cond:()=>!F().dissestus,talk:async(f)=>dissestusEvent(f)}],
  warps:[{x:6,y:13,to:'reggia3',tx:6,ty:2,dir:'down',cond:()=>!F().dissestus},{x:7,y:13,to:'reggia3',tx:7,ty:2,dir:'down',cond:()=>!F().dissestus},{x:6,y:1,to:'tesoro',tx:7,ty:10,dir:'up',cond:()=>F().dissestus},{x:7,y:1,to:'tesoro',tx:8,ty:10,dir:'up',cond:()=>F().dissestus}],
  events:[{x:1,y:8,w:12,h:1,cond:()=>!F().dissestus,on:async(f)=>dissestusEvent(f)}],
- drawOver:(c,f)=>{ if(F().dissestus) return; c.fillStyle='rgba(80,20,120,'+(0.12+Math.sin(f.t/30)*.05)+')'; c.fillRect(0,0,256,224); }};
+ drawOver:(c,f)=>{ if(F().dissestus) return; c.fillStyle='rgba(80,20,120,'+(0.12+Math.sin(f.t/30)*.05)+')'; c.fillRect(0,0,FC.W,FC.H); }};
 async function dissestusEvent(f){ if(F().dissestus) return;
   G().chapter=5; FC.Audio.stop(true);
   await say(null,'{y}Capitolo V{w} - La caduta del Dissesto');

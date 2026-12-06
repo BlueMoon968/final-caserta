@@ -156,7 +156,7 @@ const Font={
   draw(ctx,s,x,y,col='w',shadow=true,maxW){
     s=norm(String(s)); let narrow=false;
     if(s.length>1){ let lim=maxW;
-      if(lim===undefined && FC.textLimit){ const t=ctx.getTransform(); if(!t.e&&!t.f) lim=FC.textLimit(x,y)-x; }
+      if(lim===undefined && FC.textLimit){ const t=ctx.getTransform(); if(t.a===1&&t.d===1){ const ax=x+t.e, ay=y+t.f; lim=FC.textLimit(ax,ay)-ax; } }
       if(lim!==undefined && Font.width(Font.strip(s))>lim) narrow=true; }
     const T=narrow?glyphsN:glyphs, AT=narrow?atlasesN:atlases;
     let cx=x; let cur=col;
@@ -173,6 +173,8 @@ const Font={
     }
     return cx-x;
   },
+  // accorcia con un punto finale finché (anche con lettere strette) non entra in maxW
+  fit(s,maxW){ s=String(s); if(Font.width(s,true)<=maxW) return s; while(s.length>3&&Font.width(s+'.',true)>maxW) s=s.slice(0,-1); return s.trimEnd()+'.'; },
   // testo centrato su cx; se è più largo di maxW usa le lettere strette
   drawC(ctx,s,cx,y,col='w',shadow=true,maxW=250){ const t=Font.strip(norm(String(s))); let w=Font.width(t); if(w>maxW) w=Font.width(t,true);
     return Font.draw(ctx,s,Math.round(cx-w/2),y,col,shadow,maxW); },

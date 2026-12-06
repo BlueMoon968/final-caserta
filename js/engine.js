@@ -1,9 +1,11 @@
 // Final Caserta - motore: canvas, input, scene, finestre, messaggi
 (function(){
-const W=256, H=224;
 const FC=window.FC;
+const W=480, H=270;
 FC.W=W; FC.H=H;
-// il gioco disegna su una tela nascosta 256x224; la tela visibile la ingrandisce a ogni frame.
+// schermate composte per 256x224 (menu, PIN, classe...): centrate sullo schermo largo
+const LW=256, LH=224, LX=(W-LW)>>1, LY=(H-LH)>>1; FC.LX=LX; FC.LY=LY;
+// il gioco disegna su una tela nascosta 480x270; la tela visibile la ingrandisce a ogni frame.
 // Ingrandimento "nitido": prima x N intero (pixel perfetti), poi un ritocco morbido fino alla misura esatta
 // dello schermo, così con fattori non interi (telefoni, tablet) tutti i pixel restano uguali e il testo è pulito.
 const view=document.getElementById('screen'), vctx=view.getContext('2d');
@@ -27,21 +29,22 @@ FC.saveSettings=()=>{ try{localStorage.setItem('fc_settings',JSON.stringify(FC.s
 
 // layout: desktop = canvas centrato; telefono verticale = schermo sopra e comandi sotto (stile portatile);
 // telefono orizzontale = schermo al centro, croce a sinistra e tasti a destra
-const PAD_H=230;
+const PAD_H=200;
 function resize(){
   const ww=window.innerWidth, wh=window.innerHeight, b=document.body;
   let s, land=false;
   if(FC.touch){
     land = ww>wh;
     b.classList.toggle('landscape',land); b.classList.toggle('portrait',!land);
-    if(land){ const SIDE=wh<=340?128:150; s=Math.min(wh/H, (ww-2*SIDE)/W); }
+    if(land){ s=Math.min(wh/H, ww/W); } // comandi sovrapposti, semitrasparenti
     else s=Math.min(ww/W, (wh-PAD_H)/H);
     if(s>=3) s=Math.floor(s);
   } else {
     s=Math.min(ww/W, wh/H);
     if(s>=2) s=Math.floor(s);
   }
-  s=Math.max(s,land?0.8:1);
+  s=Math.max(s,FC.touch?0.5:1);
+  if(FC.touch&&!land&&!resize.hinted&&FC.notify){ resize.hinted=true; setTimeout(()=>FC.notify('Ruota il telefono per giocare a schermo pieno',240),2500); }
   // misura in pixel reali del dispositivo, poi la stessa misura esatta in CSS: nessun ricampionamento del browser
   const dpr=window.devicePixelRatio||1;
   VW=Math.round(W*s*dpr); VH=Math.round(VW*H/W);
@@ -157,7 +160,9 @@ function draw(){
   if(FC.shake>0) ctx.translate(((FC.frame*7)%5)-2, ((FC.frame*3)%3)-1);
   // disegna dalla prima scena opaca in su
   let start=0; for(let i=stack.length-1;i>=0;i--){ if(stack[i].opaque!==false){ start=i; break; } }
-  for(let i=start;i<stack.length;i++) stack[i].draw && stack[i].draw(ctx);
+  for(let i=start;i<stack.length;i++){ const s=stack[i]; if(!s.draw) continue;
+    if(s.legacy){ if(s.dim){ ctx.fillStyle='rgba(4,6,20,.62)'; ctx.fillRect(-8,-8,W+16,H+16); } ctx.save(); ctx.translate(LX,LY); s.draw(ctx); ctx.restore(); }
+    else s.draw(ctx); }
   ctx.setTransform(1,0,0,1,0,0);
   if(FC.flash>0){ ctx.globalAlpha=Math.min(1,FC.flash/6); ctx.fillStyle=FC.flashColor; ctx.fillRect(0,0,W,H); ctx.globalAlpha=1; }
   if(FC.fadeA>0){ ctx.globalAlpha=FC.fadeA; ctx.fillStyle=FC.fadeColor||'#000'; ctx.fillRect(0,0,W,H); ctx.globalAlpha=1; }
@@ -184,7 +189,7 @@ const STYLES={
 let rawWin=null;
 Object.defineProperty(FC,'drawWin',{configurable:true,get(){ return trackWin; },set(f){ rawWin=f; }});
 FC.rawDrawWin=()=>rawWin;
-function trackWin(c,x,y,w,h){ const t=c.getTransform(); if(c===ctx&&!t.e&&!t.f) frameWins.push([x,y,w,h]); return rawWin.apply(this,arguments); }
+function trackWin(c,x,y,w,h){ const t=c.getTransform(); if(c===ctx&&t.a===1&&t.d===1) frameWins.push([x+t.e,y+t.f,w,h]); return rawWin.apply(this,arguments); }
 FC.drawWin=(c,x,y,w,h,style='blue')=>{
   const s=STYLES[style]||STYLES.blue;
   const g=c.createLinearGradient(0,y,0,y+h); g.addColorStop(0,s[0]); g.addColorStop(.5,s[1]); g.addColorStop(1,s[2]);

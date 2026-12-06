@@ -154,4 +154,12 @@ Limiti noti: la posa "in ginocchio" dei compagni è ricavata dalla posa accovacc
 - **Personalizzazione:** con i nuovi sprite si sceglie aspetto (dove la classe ha più varianti), colore dei capelli (se non coperti da cappello o elmo), carnagione e colori dell'abito. Acconciatura, barba e accessori non esistono più, perché gli sprite sono disegnati interi.
 - Se qualcosa non si carica, il gioco torna da solo alla grafica precedente.
 
+## Schermo largo 480x270 (nitidezza)
+
+- **Risoluzione:** il gioco disegna a 480x270 (16:9). Su un monitor 1080p l'ingrandimento è esattamente 4x, quindi i pixel sono perfetti.
+- **Battaglia:** scena a 240x135 mostrata a 2x (eroi, mostri, sfondo ed effetti con la stessa densità di pixel), interfaccia a piena risoluzione. Gli sfondi sono pixel art composta con i tile OpenRTP (`js/wide.js`); i mostri sono rigenerati dagli originali in alta risoluzione alla misura della scena (`assets/bm/`).
+- **Mappe:** città e bosco a 1x per la visione d'insieme, interni (mappe fino a 16 caselle di larghezza) a 2x.
+- **Menu e schermate a finestre:** composti per 256x224 e centrati sullo schermo largo, con lo sfondo della Reggia o la mappa oscurata dietro (`legacy` nelle scene).
+- **Telefono:** in orizzontale lo schermo occupa tutta la larghezza e i comandi sono sovrapposti e semitrasparenti; in verticale un avviso suggerisce di ruotare il telefono.
+
 Buon Natale!

@@ -1,6 +1,6 @@
 // Final Caserta - esplorazione mappe + menu di pausa
 (function(){
-const FC=window.FC, D=FC.D, W=256, H=224, TS=16;
+const FC=window.FC, D=FC.D, W=256, H=224, TS=16, SW=FC.W, SH=FC.H;
 const Font=FC.Font, In=FC.Input;
 const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 
@@ -36,7 +36,7 @@ class Field{
   update(){
     this.t++; FC.G.time=(FC.G.time||0)+1/60;
     this.updateNPCs();
-    if(this.snowOn){ if(this.snow.length<50 && this.t%3===0) this.snow.push({x:Math.random()*W,y:-4,v:.3+Math.random()*.5,s:Math.random()*6}); for(const s of this.snow){ s.y+=s.v; s.x+=Math.sin((this.t+s.s*30)/40)*.3; } this.snow=this.snow.filter(s=>s.y<H); }
+    if(this.snowOn){ if(this.snow.length<90 && this.t%2===0) this.snow.push({x:Math.random()*SW,y:-4,v:.3+Math.random()*.5,s:Math.random()*6}); for(const s of this.snow){ s.y+=s.v; s.x+=Math.sin((this.t+s.s*30)/40)*.3; } this.snow=this.snow.filter(s=>s.y<SH); }
     if(this.moving){ this.advance(); return; }
     if(this.busy||FC.top()!==this) return;
     if(In.hit('menu')){ FC.Audio.sfx('ok'); FC.push(new PauseMenu(this)); return; }
@@ -98,33 +98,39 @@ class Field{
   addNPC(n){ const o=Object.assign({},n,{fx:n.x*TS,fy:n.y*TS,dir:n.dir||'down',mv:0,tw:999,ox:n.x,oy:n.y}); this.npcs.push(o); return o; }
   removeNPC(id){ this.npcs=this.npcs.filter(n=>n.id!==id); }
   // ---------- disegno ----------
-  cam(){ const px=this.tx*TS+(this.offx||0), py=this.ty*TS+(this.offy||0); let cx=px-W/2+8, cy=py-H/2+8;
-    cx=FC.clamp(cx,0,Math.max(0,this.w*TS-W)); cy=FC.clamp(cy,0,Math.max(0,this.h*TS-H));
-    if(this.w*TS<W) cx=-(W-this.w*TS)/2; if(this.h*TS<H) cy=-(H-this.h*TS)/2; return [Math.round(cx),Math.round(cy)]; }
+  // mappe piccole (interni) a 2x come la battaglia; città e bosco a 1x
+  get zoom(){ return this.map&&(this.map.zoom||(this.w<=16?2:1))||1; }
+  cam(){ const z=this.zoom, VW=SW/z, VH=SH/z; const px=this.tx*TS+(this.offx||0), py=this.ty*TS+(this.offy||0); let cx=px-VW/2+8, cy=py-VH/2+8;
+    cx=FC.clamp(cx,0,Math.max(0,this.w*TS-VW)); cy=FC.clamp(cy,0,Math.max(0,this.h*TS-VH));
+    if(this.w*TS<VW) cx=-(VW-this.w*TS)/2; if(this.h*TS<VH) cy=-(VH-this.h*TS)/2; return [Math.round(cx),Math.round(cy)]; }
   draw(c){
     const M=this.map; if(!M) return; const [cx,cy]=this.cam(); this.cx=cx; this.cy=cy;
-    c.fillStyle=M.bgColor||'#000'; c.fillRect(0,0,W,H);
+    const z=this.zoom, VW=SW/z, VH=SH/z;
+    if(z>1&&(!this.zcv||this.zcv.width!==VW)){ this.zcv=document.createElement('canvas'); this.zcv.width=VW; this.zcv.height=VH; this.zcx=this.zcv.getContext('2d'); this.zcx.imageSmoothingEnabled=false; }
+    const C=z>1?this.zcx:c;
+    C.fillStyle=M.bgColor||'#000'; C.fillRect(0,0,VW,VH);
     const f=(this.t>>5);
-    const x0=Math.max(0,Math.floor(cx/TS)), y0=Math.max(0,Math.floor(cy/TS)), x1=Math.min(this.w,x0+18), y1=Math.min(this.h,y0+16);
-    if(this.baked) c.drawImage(this.baked[f%this.baked.length],-cx,-cy);
+    const x0=Math.max(0,Math.floor(cx/TS)), y0=Math.max(0,Math.floor(cy/TS)), x1=Math.min(this.w,x0+32), y1=Math.min(this.h,y0+19);
+    if(this.baked) C.drawImage(this.baked[f%this.baked.length],-cx,-cy);
     else for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++){ const ch=this.grid[y][x]; if(ch===undefined||ch===' ') continue; const L=(M.legend||{})[ch]||FC.LEGEND[ch]; if(!L) continue;
-      if(L.under) c.drawImage(FC.Tiles.get(L.under,f),x*TS-cx,y*TS-cy);
-      c.drawImage(FC.Tiles.get(L.t,f),x*TS-cx,y*TS-cy); }
+      if(L.under) C.drawImage(FC.Tiles.get(L.under,f),x*TS-cx,y*TS-cy);
+      C.drawImage(FC.Tiles.get(L.t,f),x*TS-cx,y*TS-cy); }
     // lista ordinata per y
     const list=[];
-    for(const p of this.props){ const img=FC.Tiles.prop(typeof p.p==='function'?p.p():p.p,(this.t>>(p.slow?5:4))); if(!img) continue; const bx=p.x*TS+(p.ox||0)+(img._ox||0), by=(p.y+1)*TS+(p.oy||0)+(img._oy||0); list.push({y:by-(p.flat?100:0)+(p.z||0)-(img._oy||0),fn:()=>c.drawImage(img,bx-cx,by-img.height-cy)}); }
-    for(const n of this.npcs){ if(n.hidden) continue; list.push({y:n.fy+TS,fn:()=>this.drawActor(c,n,n.fx-cx,n.fy-cy)}); }
-    for(const fo of this.foes){ const img=FC.Monsters.get(fo.spr||D.ENEMIES[fo.battle[0]].spr); list.push({y:fo.fy+TS,fn:()=>{ const s=Math.min(1,22/Math.max(img.width,img.height)); const w=img.width*s,h=img.height*s; const bob=Math.sin(this.t/10+fo.x)*1.5; c.drawImage(img,Math.round(fo.fx-cx+8-w/2),Math.round(fo.fy-cy+14-h+bob),Math.round(w),Math.round(h)); }}); }
-    this.follow.slice().reverse().forEach(fl=>list.push({y:fl.fy+TS-.5,fn:()=>{ const fr=FC.Chars.field(fl.look,fl.cls); const v=fr[fl.dir]; const moving=this.moving; const k=moving?(this.moving<8?((this.step%2)?1:Math.min(2,v.length-1)):0):0; c.drawImage(v[k],Math.round(fl.fx-cx-FC.Chars.OX),Math.round(fl.fy-cy-FC.Chars.OY)); }}));
+    for(const p of this.props){ const img=FC.Tiles.prop(typeof p.p==='function'?p.p():p.p,(this.t>>(p.slow?5:4))); if(!img) continue; const bx=p.x*TS+(p.ox||0)+(img._ox||0), by=(p.y+1)*TS+(p.oy||0)+(img._oy||0); list.push({y:by-(p.flat?100:0)+(p.z||0)-(img._oy||0),fn:()=>C.drawImage(img,bx-cx,by-img.height-cy)}); }
+    for(const n of this.npcs){ if(n.hidden) continue; list.push({y:n.fy+TS,fn:()=>this.drawActor(C,n,n.fx-cx,n.fy-cy)}); }
+    for(const fo of this.foes){ const img=FC.Monsters.get(fo.spr||D.ENEMIES[fo.battle[0]].spr); list.push({y:fo.fy+TS,fn:()=>{ const s=Math.min(1,22/Math.max(img.width,img.height)); const w=img.width*s,h=img.height*s; const bob=Math.sin(this.t/10+fo.x)*1.5; C.drawImage(img,Math.round(fo.fx-cx+8-w/2),Math.round(fo.fy-cy+14-h+bob),Math.round(w),Math.round(h)); }}); }
+    this.follow.slice().reverse().forEach(fl=>list.push({y:fl.fy+TS-.5,fn:()=>{ const fr=FC.Chars.field(fl.look,fl.cls); const v=fr[fl.dir]; const moving=this.moving; const k=moving?(this.moving<8?((this.step%2)?1:Math.min(2,v.length-1)):0):0; C.drawImage(v[k],Math.round(fl.fx-cx-FC.Chars.OX),Math.round(fl.fy-cy-FC.Chars.OY)); }}));
     const px=this.tx*TS+(this.offx||0), py=this.ty*TS+(this.offy||0);
-    if(!this.hidePlayer) list.push({y:py+TS+.1,fn:()=>{ const fr=FC.Chars.field(FC.look(),FC.G.cls); const v=fr[this.dir]; let k=0; if(this.moving){ const ph=this.moving<8?1:0; k=ph?(this.step%2?1:2):0; } c.drawImage(v[Math.min(k,v.length-1)],px-cx-FC.Chars.OX,py-cy-FC.Chars.OY); }});
+    if(!this.hidePlayer) list.push({y:py+TS+.1,fn:()=>{ const fr=FC.Chars.field(FC.look(),FC.G.cls); const v=fr[this.dir]; let k=0; if(this.moving){ const ph=this.moving<8?1:0; k=ph?(this.step%2?1:2):0; } C.drawImage(v[Math.min(k,v.length-1)],px-cx-FC.Chars.OX,py-cy-FC.Chars.OY); }});
     list.sort((a,b)=>a.y-b.y); for(const o of list) o.fn();
     // sovrapposizioni (tetti sopra)
-    if(M.over){ for(const o of M.over){ const img=FC.Tiles.prop(o.p,this.t>>4); if(img) c.drawImage(img,o.x*TS+(o.ox||0)-cx,o.y*TS+(o.oy||0)-cy); } }
+    if(M.over){ for(const o of M.over){ const img=FC.Tiles.prop(o.p,this.t>>4); if(img) C.drawImage(img,o.x*TS+(o.ox||0)-cx,o.y*TS+(o.oy||0)-cy); } }
+    if(z>1) c.drawImage(this.zcv,0,0,SW,SH);
     if(this.snowOn){ c.fillStyle='#ffffff'; for(const s of this.snow) c.fillRect(s.x|0,s.y|0,1,1); }
-    if(M.tint){ c.fillStyle=M.tint; c.fillRect(0,0,W,H); }
+    if(M.tint){ c.fillStyle=M.tint; c.fillRect(0,0,SW,SH); }
     if(M.drawOver) M.drawOver(c,this);
-    if(this.banner){ const b=this.banner; b.t--; if(b.t<=0) this.banner=null; else { const w=Font.width(b.s)+20; c.globalAlpha=Math.min(1,b.t/20); FC.drawWin(c,(W-w)>>1,20,w,20); Font.draw(c,b.s,((W-w)>>1)+10,25,'w'); c.globalAlpha=1; } }
+    if(this.banner){ const b=this.banner; b.t--; if(b.t<=0) this.banner=null; else { const w=Font.width(b.s)+20; c.globalAlpha=Math.min(1,b.t/20); FC.drawWin(c,(SW-w)>>1,20,w,20); Font.draw(c,b.s,((SW-w)>>1)+10,25,'w'); c.globalAlpha=1; } }
   }
   drawActor(c,n,x,y){
     if(n.draw){ n.draw(c,x,y,this); return; }
@@ -139,7 +145,7 @@ FC.Field=Field;
 
 // ---------------- MENU DI PAUSA ----------------
 class PauseMenu{
-  constructor(field){ this.opaque=false; this.f=field; this.i=0; this.items=['Oggetti','Abilità','Equip','Compagni','Stato','Opzioni','Salva']; this.sub=null; }
+  constructor(field){ this.opaque=false; this.legacy=true; this.dim=true; this.f=field; this.i=0; this.items=['Oggetti','Abilità','Equip','Compagni','Stato','Opzioni','Salva']; this.sub=null; }
   update(){
     if(this.sub){ this.sub.update(); return; }
     const n=this.items.length;

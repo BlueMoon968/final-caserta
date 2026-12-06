@@ -43,3 +43,7 @@ body.touch.landscape .btns .m{left:auto;right:0;top:auto;bottom:-2px}
 #reward .hint{font-size:12px;color:#d0d8ff;margin-bottom:10px}
 #reward button{background:#3858d8;color:#fff;border:2px solid #f8e8b0;border-radius:8px;padding:10px 16px;font:bold 15px monospace;margin:0 4px;touch-action:manipulation}
 @media (max-height:340px){ body.touch.landscape .dpad{transform:scale(.8);transform-origin:left center} body.touch.landscape .btns{transform:scale(.8);transform-origin:right center} }
+
+/* orizzontale con schermo largo: comandi sopra al gioco, semitrasparenti */
+body.touch.landscape .dpad, body.touch.landscape .btns{opacity:.55}
+body.touch.landscape .dpad:active, body.touch.landscape .btns:active{opacity:.8}
