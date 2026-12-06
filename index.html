@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Final Caserta">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<title>Final Caserta - The Age of Dissestus</title>
+<meta name="description" content="Un JRPG natalizio a 16 bit ambientato a Casertan. Un regalo di Luca per i suoi amici.">
+<meta name="theme-color" content="#08107a">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="wrap">
+  <canvas id="screen" width="256" height="224" aria-label="Final Caserta"></canvas>
+</main>
+<div id="touch" aria-hidden="true">
+  <div class="dpad">
+    <div class="hub"></div><div class="arm u">▲</div><div class="arm l">◀</div><div class="arm r">▶</div><div class="arm d">▼</div>
+  </div>
+  <div class="btns">
+    <button data-k="menu" class="m">MENU</button>
+    <button data-k="b" class="b">B</button>
+    <button data-k="a" class="a">A</button>
+  </div>
+</div>
+<button id="fs" hidden aria-label="Schermo intero">⛶</button>
+<div id="reward" hidden>
+  <div class="box">
+    <div class="title"></div>
+    <input class="code selectable" readonly>
+    <div class="hint">Tieni premuto il codice per selezionarlo, oppure tocca Copia.</div>
+    <button class="copy">Copia</button><button class="close">Chiudi</button>
+  </div>
+</div>
+<noscript>Serve JavaScript per giocare a Final Caserta.</noscript>
+<script src="js/config.js"></script>
+<script src="js/font.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/data.js"></script>
+<script src="js/gfx_chars.js"></script>
+<script src="js/gfx_tiles.js"></script>
+<script src="js/gfx_monsters.js"></script>
+<script src="js/state.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/field.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/treasure.js"></script>
+<script src="js/remaster.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
