@@ -3,6 +3,8 @@
 const FC=window.FC, D=FC.D;
 const G=()=>FC.G; const F=()=>FC.G.flags;
 const say=FC.say, luca=t=>FC.luca(t);
+// regia: cartelli, bande, fumetti, narratore, battute dell'eroe
+const hero=t=>FC.say(G().name,t), narr=t=>FC.narrate(t), emote=(w,k,n)=>FC.emote(w,k,n), cine=on=>FC.cine(on);
 const L=(t,s)=>({t,s:!!s});
 // legenda comune
 FC.LEGEND={
@@ -88,24 +90,40 @@ const casa={name:'Casa tua, Casertan',music:()=>F().intro?'town':'dark',bgColor:
   'wwwwwwwwww',
   'IIIIwIIIII'],
  legend:{'1':{t:'bedT',s:1},'2':{t:'bedB',s:1}},
- props:[{p:'wardrobe',x:7,y:2,solid:[[7,2]]},{p:'table',x:4,y:4,solid:[[4,4],[5,4]]},{p:'plant',x:1,y:5,solid:[[1,5]]},{p:'lumOff',x:2,y:0,oy:10,flat:true}],
+ props:[{p:'rug',x:3,y:5,flat:true},
+  {p:'bookshelf',x:5,y:2,solid:[[5,2],[6,2],[7,2]]},{p:'wardrobe',x:8,y:2,solid:[[8,2]]},{p:'clock',x:9,y:2,solid:[[9,2]]},
+  {p:'painting',x:1,y:1,flat:true,oy:2},
+  {p:'roundTable',x:4,y:4,solid:[[4,4]]},{p:'chairL',x:3,y:4},{p:'chairR',x:5,y:4},{p:'candle',x:4,y:4,oy:-9},
+  {p:'plant',x:0,y:6,solid:[[0,6]]},{p:'fir',x:8,y:6,solid:[[8,6]]},{p:'dresser',x:0,y:3,solid:[[0,3]]},{p:'lumOff',x:2,y:0,oy:10,flat:true}],
  spots:[
-  {x:7,y:2,talk:async()=>{ if(!F().kmap){ F().kmap=true; await say(null,'Nell\'armadio c\'è una vecchia mappa. "KRAMPUS DUNGEON - Natale 2025". Sul retro qualcuno ha scritto: "Il Krampus non è mai andato via davvero".'); } else await say(null,'Giacche, sciarpe e la mappa di Krampus Dungeon. Ricordi.'); }},
+  {x:5,y:2,w:3,talk:async()=>say(null,'Libri di casa: "Geografia di Terra Laboris", "Il Codice della Strada (ed. fantasy)", e un ricettario di struffoli con una macchia di miele sulla pagina giusta.')},
+  {x:9,y:2,talk:async()=>say(null,'L\'orologio di nonno. Segna le 7:42, come la stazione. In questa città il tempo è una proposta.')},
+  {x:8,y:6,talk:async()=>say(null,'Il tuo alberello di Natale. Almeno lui, la stella ce l\'ha.')},
+  {x:8,y:2,talk:async()=>{ if(!F().kmap){ F().kmap=true; await say(null,'Nell\'armadio c\'è una vecchia mappa. "KRAMPUS DUNGEON - Natale 2025". Sul retro qualcuno ha scritto: "Il Krampus non è mai andato via davvero".'); } else await say(null,'Giacche, sciarpe e la mappa di Krampus Dungeon. Ricordi.'); }},
   {x:4,y:1,talk:async()=>say(null,'Dalla finestra: luminarie spente, un albero senza stella e un carro in doppia fila. Come ogni Natale.')},
   {x:1,y:2,w:2,talk:async()=>say(null,'Il tuo letto. Hai dormito poco: sognavi parcheggi liberi.')},
-  {x:4,y:4,w:2,talk:async()=>say(null,'Sul tavolo: un caffè freddo e un volantino del Borbonatale. "Accensione dell\'albero: salvo proroga".')},
+  {x:4,y:4,w:1,talk:async()=>say(null,'Sul tavolo: un caffè freddo e un volantino del Borbonatale. "Accensione dell\'albero: salvo proroga".')},
  ],
  warps:[{x:4,y:7,to:'casertan',tx:12,ty:35,dir:'down'}],
- onEnter:async(f)=>{ if(F().intro) return; F().intro=true; G().chapter=1;
-   f.hidePlayer=false; await FC.wait(30);
-   await say(null,'{y}Capitolo I{w} - La chiamata dell\'eroe');
+ onEnter:async(f)=>{ if(F().intro) return; F().intro=true;
+   f.hidePlayer=false;
+   await FC.chapter(1,'La chiamata dell\'eroe','Casertan, vigilia della Vigilia');
+   await FC.wait(24); await emote('player','...',60);
+   await narr('Dalla finestra: luminarie spente lungo il Corso, l\'albero di Piazza Dante senza stella, un carro in doppia fila. Il Natale a Casertan, quest\'anno, è in ritardo.');
+   await cine(true);
+   await luca('Psst. Quassù.');
+   await emote('player','?'); f.dir='left'; await FC.wait(18); f.dir='right'; await FC.wait(18); f.dir='up'; await FC.wait(12);
+   await luca('Non dietro l\'armadio. Sono la voce che racconta questa storia: Lukhà. In pratica il tuo creatore.');
    await luca('Ah, quindi sei tu il prescelto, '+G().name+'. Avevo sperato in qualcosa di meglio, ma a quanto pare il budget del regno non lo permetteva.');
+   f.dir='down'; await hero('Buongiorno anche a te.');
    if(G().gay) await luca('Però devo ammetterlo: quell\'aura arcobaleno ti dona. Le statistiche ringraziano.');
    else await luca('E niente aura arcobaleno. Peccato. Te lo ricorderò a ogni Game Over.');
    await luca('Ascoltami attentamente. Casertan è in pericolo. E, incredibilmente, questa volta non è soltanto colpa del Comune.');
-   await luca('Il Cristallo Hydralis si è spento, Dissestus ha occupato la Reggia e sequestrato le undici Chiavi dei Mondi. Senza di loro niente Natale. E niente regali. Sì, anche i tuoi.');
-   await luca('Devi recarti al cospetto dell\'unico vero sovrano della città. Cerca Giuvann. Lo troverai dove si trova sempre: a gestire il traffico, davanti alla Reggia.');
-   await luca(FC.touch?'Comandi: la croce per muoverti, A per parlare, B per annullare (tienilo premuto per correre), MENU per il menu.':'Comandi: frecce per muoverti, Z o Invio per parlare, X per correre o annullare, C per il menu. Da telefono usa i tasti sullo schermo.');
+   await luca('Il Cristallo Hydralis si è spento. Dissestus ha occupato la Reggia e sequestrato le undici Chiavi dei Mondi. Senza le Chiavi niente Natale. E niente regali. Sì, anche i tuoi.');
+   await emote('player','!'); await hero('I regali no. Dimmi cosa devo fare.');
+   await luca('Presentati al cospetto dell\'unico vero sovrano della città. Cerca Giuvann. Lo troverai dove si trova sempre: a gestire il traffico, davanti alla Reggia.');
+   await cine(false);
+   await narr(FC.touch?'Croce per muoverti, A per parlare, B per annullare (tienilo premuto per correre), MENU per il menu.':'Frecce per muoverti, Z o Invio per parlare, X per correre o annullare, C per il menu.');
    FC.Audio.play('town');
  }};
 
@@ -122,7 +140,10 @@ const taverna={name:'Taverna "Lo Sciacallo", Via Ferrant',music:'town',
   'wwwwwwwwwwwwww',
   'wwwwwwwwwwwwww',
   'IIIIIIwIIIIIII'],
- props:[{p:'table',x:6,y:4,solid:[[6,4],[7,4]]},{p:'table',x:10,y:4,solid:[[10,4],[11,4]]},{p:'table',x:6,y:7,solid:[[6,7],[7,7]]},{p:'table',x:10,y:7,solid:[[10,7],[11,7]]},{p:'barrel',x:0,y:2,solid:[[0,2]]},{p:'barrel',x:13,y:2,solid:[[13,2]]},{p:'fire',x:5,y:1,flat:true}],
+ props:[{p:'table',x:6,y:4,solid:[[6,4],[7,4]]},{p:'table',x:10,y:4,solid:[[10,4],[11,4]]},{p:'table',x:6,y:7,solid:[[6,7],[7,7]]},{p:'table',x:10,y:7,solid:[[10,7],[11,7]]},{p:'barrel',x:0,y:2,solid:[[0,2]]},{p:'barrel',x:13,y:2,solid:[[13,2]]},{p:'fire',x:5,y:1,flat:true},
+{p:'roast',x:6,y:4,oy:-7},{p:'bottle',x:10,y:4,oy:-8},{p:'salad',x:6,y:7,oy:-7},{p:'bottle',x:10,y:7,oy:-8},
+  {p:'stool',x:5,y:4},{p:'stool',x:9,y:4},{p:'stool',x:5,y:7},{p:'stool',x:9,y:7},
+  {p:'piano',x:12,y:8,solid:[[12,8],[13,8]]},{p:'painting',x:3,y:1,flat:true,oy:2},{p:'paintWide',x:8,y:1,flat:true,oy:2},{p:'shield',x:12,y:1,flat:true,oy:2},{p:'lantern',x:13,y:2,oy:-2}],
  spots:[
   {x:1,y:1,w:2,talk:async()=>say(null,'Un libro polveroso: "Geografia sacra di Terra Laboris". Prima riga: "Caserta, in provincia di Caserta". Seconda riga: idem.')},
   {x:11,y:1,w:2,talk:async()=>say(null,'"Storia del Grande Dissesto", volume 1 di 42.000.000. Gli altri volumi sono "in fase di rendicontazione".')},
@@ -213,10 +234,13 @@ const casertan={name:'Casertan',music:()=>F().done?'xmas':'town',snow:true,bgCol
  ],
  events:[
   {x:0,y:27,w:40,h:1,cond:()=>!F().tutorial,on:async(f)=>{ F().tutorial=true;
-    await luca('Fermo! Quella buca si è appena mossa. A Casertan le buche sono senzienti dal Grande Dissesto.');
-    await luca('Battaglia! Quando la barra a destra si riempie, scegli un comando. Il tempo si ferma mentre scegli: nessuna fretta. Con '+FC.keyName('b')+' puoi cambiare personaggio pronto.');
+    FC.addTrauma(.35); FC.Audio.sfx('boom'); await emote('player','!');
+    await luca('Fermo! Quella buca si è appena mossa.');
+    await luca('Dal Grande Dissesto le buche di Casertan sono senzienti. E affamate.');
+    await luca('Battaglia! Quando la barra di un eroe si riempie, scegli un comando: il tempo si ferma mentre decidi. Con '+FC.keyName('b')+' passi all\'eroe pronto successivo.');
     const r=await FC.battle({enemies:['bucavor'],bg:'town'}); FC.Audio.play('town');
-    await luca('Non male. Sali di livello vincendo le battaglie, ma niente grinding: i nemici visibili sono pochi e non ricompaiono.'); }},
+    await emote('player','goccia'); await hero('Mi ha attaccato una buca. Una buca.');
+    await luca('Benvenuto a Casertan. Vincendo sali di livello; i nemici visibili sono pochi e non ricompaiono, quindi niente grinding.'); }},
   {x:19,y:7,w:2,h:1,cond:()=>F().ztl&&!F().inReggiaOk,on:async(f)=>{ await enterReggiaCheck(f); }},
   {x:19,y:6,w:2,h:1,cond:()=>F().ztl&&!F().inReggiaOk,on:async(f)=>{ await enterReggiaCheck(f); }},
  ],
@@ -312,34 +336,57 @@ async function shopCasetta(i){
 }
 async function talkGiuvann(f,n){
   if(!F().giuvann){
-    F().giuvann=true; G().chapter=2; FC.Audio.play('giuvann');
-    await say(null,'{y}Capitolo II{w} - Al cospetto del Re');
-    await talkList([['Giuvann','Uagliò! Vien\' ccà!'],[G().name,'Siete voi il Re di Casertan?'],['Giuvann','E chi adda essere?'],[G().name,'Lukhà mi ha mandato da voi.'],
-      ['Giuvann','Ah, chillu scem\' d\'o mago. Sient\', qua abbiamo un problema serio. Da quando quel coso si è preso la Reggia, nun vene cchiù nisciuno.'],
-      ['Giuvann','Niente turisti. Niente carrozze. Niente cafè. E mo\' comme campo?'],
-      ['Giuvann','Io nun song\' abusivo. È \'o regno ca nun è ancora stato riconosciuto.'],
-      ['Giuvann','Tu mi sistemi questa situazione e io ti faccio prendere uno dei tesori della Reggia.'],[G().name,'Per la salvezza del regno?'],
-      ['Giuvann','Pure. Ma soprattutto p\'e parcheggi. E poi a Natale pure nuje avimma campà.']]);
+    F().giuvann=true; FC.Audio.play('giuvann');
+    await FC.chapter(2,'Al cospetto del Re','Piazza Carlo di Borbon');
+    await cine(true);
+    await emote(n,'!'); await say('Giuvann','Uagliò! Vien\' ccà!');
+    await hero('Siete voi il Re di Casertan?');
+    await say('Giuvann','E chi adda essere?');
+    await emote('player','...'); await narr('Il trono è una sedia di plastica bianca con un fiocco rosso. Il regno è delimitato da quattro coni stradali.');
+    await hero('Lukhà mi ha mandato da voi.');
+    await say('Giuvann','Ah, chillu scem\' d\'o mago.');
+    await luca('Ti sento, Giuvann.');
+    await say('Giuvann','Sient\', qua abbiamo un problema serio. Da quando quel coso si è preso la Reggia, nun vene cchiù nisciuno. Niente turisti. Niente carrozze. Niente cafè.');
+    await emote(n,'rabbia'); await say('Giuvann','E mo\' comme campo?');
+    await say('Giuvann','Io nun song\' abusivo. È \'o regno ca nun è ancora stato riconosciuto.');
+    await say('Giuvann','Tu mi sistemi questa situazione e io ti faccio prendere uno dei tesori della Reggia.');
+    await hero('Per la salvezza del regno?');
+    await say('Giuvann','Pure. Ma soprattutto p\'e parcheggi. E poi a Natale pure nuje avimma campà.');
     await gain('pass');
     await say('Giuvann','Il Pass Universale della Sosta. Davanti al varco della ZTL non basta, ma tienilo stretto: quando serve davvero, io arrivo. Parola di Re.');
-    await luca('Il varco ZTL blocca la porta della Reggia. Puoi esplorare Casertan prima: negozi sul Corso, la taverna in Via Ferrant, il Monumento per salvare. E qualcuno in città potrebbe volerti seguire.');
+    await cine(false);
+    await luca('Il varco ZTL sbarra l\'ingresso della Reggia, qui davanti. Prima puoi girare Casertan: i negozi sul Corso, la taverna di Via Ferrant, il Monumento per salvare. E qualcuno in città potrebbe volerti seguire.');
     FC.Audio.play('town'); return; }
   if(!F().giuCafe && FC.hasItem('cafe')){ const r=await FC.ask('Giuvann','Uagliò, ma \'o cafè? Me l\'hai portato?',['Offri un Cafè Ristretto','Ancora no']); if(r===0){ FC.addItem('cafe',-1); F().giuCafe=true; await say('Giuvann','Aaah. Mo sì che si ragiona. Tiè, questo è per te: il mio cappellino di riserva. Le multe ti scivolano addosso.'); await gain('cappellino'); return; } }
   const lines=F().ztl?['Puoi entrare nella Reggia. Però quann\' iesc\', ricordati \'o cafè.','Prima comandavano \'e Borbone. Mo comando io.']:['\'O varco sta là, davanti alla porta. Chella machina non riconosce nisciuno, manco a me. Vacci e fatti valere.','Il mio trono? Sedia di plastica bianca. Oggetto leggendario. Non acquistabile.'];
   await say('Giuvann',FC.pick(lines));
 }
 async function ztlEvent(f){
-  if(!F().giuvann){ FC.Audio.sfx('beep'); await say('ZTL-01','ATTENZIONE. VARCO ATTIVO. ACCESSO CONSENTITO SOLO AI VEICOLI AUTORIZZATI DAL SOVRANO.'); await luca('Forse è il caso di parlare prima con Giuvann. Sta lì a destra, sulla sedia bianca.'); return; }
-  G().chapter=3; FC.Audio.stop(true);
-  await say(null,'{y}Capitolo III{w} - L\'Occhio della ZTL');
-  FC.Audio.sfx('beep');
-  await talkList([['ZTL-01','ACCESSO NON AUTORIZZATO.'],[G().name,'Ho il permesso del Re.'],['ZTL-01','DOCUMENTO NON RICONOSCIUTO.'],[G().name,'È firmato da Giuvann!'],['ZTL-01','SOGGETTO NON PRESENTE IN BANCA DATI.'],[G().name,'Ma sono a piedi!'],['ZTL-01','TRASGRESSIONE RILEVATA. POTRÀ PRESENTARE RICORSO ENTRO TRENTA GIORNI.'],[G().name,'E allora combattiamo.']]);
+  if(!F().giuvann){ FC.Audio.sfx('beep'); await emote('ztl','!'); await say('ZTL-01','ATTENZIONE. VARCO ATTIVO. ACCESSO CONSENTITO SOLO AI VEICOLI AUTORIZZATI DAL SOVRANO.'); await luca('Forse è il caso di parlare prima con Giuvann. È lì a destra, sulla sedia bianca.'); return; }
+  FC.Audio.stop(true);
+  await FC.chapter(3,'L\'Occhio della ZTL','Il varco della Grande Reggia');
+  await cine(true);
+  FC.Audio.sfx('beep'); await emote('ztl','!');
+  await say('ZTL-01','ACCESSO NON AUTORIZZATO.');
+  await hero('Ho il permesso del Re.'); FC.Audio.sfx('beep');
+  await say('ZTL-01','DOCUMENTO NON RICONOSCIUTO.');
+  await hero('È firmato da Giuvann!'); FC.Audio.sfx('beep');
+  await say('ZTL-01','SOGGETTO NON PRESENTE IN BANCA DATI.');
+  await emote('player','goccia'); await hero('Ma sono a piedi!');
+  FC.Audio.sfx('buzz'); FC.addTrauma(.3);
+  await say('ZTL-01','TRASGRESSIONE RILEVATA. POTRÀ PRESENTARE RICORSO ENTRO TRENTA GIORNI.');
+  await emote('player','rabbia'); await hero('E allora combattiamo.');
+  await cine(false);
   const r=await FC.battle({enemies:['ztl'],bg:'gate',boss:true,music:'boss'});
   F().ztl=true; f.removeNPC('ztl'); f.props=f.props.filter(p=>!(p.p==='barrier'&&p.x===20&&p.y===7)); f.solid[7][20]=false; f.solid[6][19]=f.solid[6][20]=f.solid[5][19]=f.solid[5][20]=false;
   FC.Audio.play('town');
   await say('ZTL-01','RICORSO... ACCOLTO... BZZT.');
+  // un cittadino arriva di corsa
+  const cx=f.tx, cy=f.ty+4; f.addNPC({id:'cittadino',x:cx,y:cy,look:{npc:'pendolare2'},cls:'civile',dir:'up'});
+  await f.moveNPC('cittadino','up up up'); f.dir='down'; await emote('cittadino','!');
   await say('Cittadino','Guagliò, ma già che ti trovi, non è che puoi fare qualcosa pure per la buca davanti casa mia?');
   await luca('No. Abbiamo già allungato il gioco a quaranta minuti.');
+  await emote('cittadino','...'); await f.moveNPC('cittadino','down down down'); f.removeNPC('cittadino');
   await luca('Il varco è aperto. Prima di entrare: hai notato che l\'albero di Piazza Dante non ha la stella? Il bosco incantato dei Giardini della Flora, a ovest di Piazza Vanvitell, nasconde qualcosa. È facoltativo.');
   await FC.saveGame(true);
 }
@@ -372,12 +419,16 @@ const flora={name:'Giardini della Flora - Bosco Incantato',music:'flora',snow:tr
  npcs:[
   npc('dama',8,17,{hair:'lunghi',hairColor:'rosa',skin:0,acc:'corona',custom:{a:'#80d0a0',A:'#409068',c:'#f0f0ff',v:'#80d0a0',V:'#409068',b:'#f0d050',p:'#80d0a0',P:'#409068',f:'#406040'}},null,{talk:async()=>{ await say('Dama delle Fate','Vengo da Casa Hirta, sul Tifata. Le fate portarono qui le colonne del tempio... ora portano solo i sacchetti della differenziata.'); if(!F().fata){ F().fata=true; FC.fullHeal(); FC.Audio.sfx('heal'); await say(null,'La Dama ti sfiora con la bacchetta: HP e MP ripristinati.'); } }}),
   {id:'krampus',x:5,y:5,mon:'krampus',scale:.42,fixed:true,cond:()=>!F().krampus,talk:async(f)=>{
+    await emote(f.npcs.find(x=>x.id==='krampus'),'...');
     await say('Krampus delle Proroghe','Quest\'anno pure voi? Io avevo chiesto le ferie.');
     await say('Krampus delle Proroghe','L\'anno scorso mi avete chiuso in un dungeon. Quest\'anno mi hanno messo a custodire una stella "in attesa di parere". Ho un sacco pieno di pratiche e zero pazienza.');
-    const r=await FC.ask('Krampus','Combatti per la stella?',['Combatti!','Torno dopo']); if(r!==0) return;
+    await hero('Quella stella va sull\'albero di Piazza Dante.');
+    const r=await FC.ask('Krampus delle Proroghe','Allora presenta istanza. Oppure... combatti.',['Combatti!','Torno dopo']); if(r!==0){ await say('Krampus delle Proroghe','Saggio. Torna entro trenta giorni lavorativi.'); return; }
     const res=await FC.battle({enemies:['krampus'],bg:'forest',boss:true,music:'boss'});
     F().krampus=true; f.removeNPC('krampus'); FC.Audio.play('flora');
-    await say('Krampus delle Proroghe','Va bene, va bene. Prendi la stella. Ci vediamo il prossimo Natale. Sempre che il gioco abbia un sequel.'); }},
+    await narr('Il Krampus si siede su un faldone e sospira come un impiegato alle cinque meno un quarto.');
+    await say('Krampus delle Proroghe','Va bene, va bene. Prendi la stella. Ci vediamo il prossimo Natale. Sempre che il gioco abbia un sequel.');
+    await luca('Non promettere niente, Krampus. Il budget è quello che è.'); }},
  ],
  foes:[{key:'lum1',x:12,y:12,battle:['luminarion'],bg:'forest'},{key:'str1',x:12,y:6,battle:['struffolimp','struffolimp'],bg:'forest'},{key:'lum2',x:6,y:16,battle:['luminarion','struffolimp'],bg:'forest'}],
  onEnter:async(f)=>{ if(!F().floraIn){ F().floraIn=true; f.banner={s:'Giardini della Flora',t:120}; await luca('Il Bosco Incantato del Borbonatale. Luci, folletti e... un certo odore di pratiche arretrate.'); } }};
@@ -385,8 +436,11 @@ const flora={name:'Giardini della Flora - Bosco Incantato',music:'flora',snow:tr
 // ufficiale che riceve la stella (spot in Casertan)
 casertan.npcs.push(npc('ufficiale2',32,24,{acc:'elmo',custom:C_RED2()},null,{cond:()=>FC.hasItem('stella')&&!F().starBack,talk:async(f)=>{
   FC.addItem('stella',-1); F().starBack=true;
+  await emote(f.npcs.find(x=>x.id==='ufficiale2'),'!');
   await say('Ufficiale del Natale','La stella! L\'avevamo data per dispersa in un ufficio. Grazie, eroe!');
-  await say(null,'L\'Ufficiale rimette la stella in cima all\'albero. Le luci restano spente... ma un sottile raggio di luce punta verso la Reggia.');
+  await cine(true); FC.Audio.sfx('magic'); FC.flash=10; FC.flashColor='#fff4c0';
+  await narr('La stella torna in cima all\'albero. Le luci restano spente... ma un raggio sottile, dorato, si allunga verso la Reggia.');
+  await cine(false);
   await say('Ufficiale del Natale','Per ringraziarti, prendi questi. Li tenevamo per l\'accensione.'); await gain('panettone'); await gain('ricevuta');
   f.removeNPC('ufficiale2'); }}));
 
@@ -429,13 +483,22 @@ const reggia1={name:'Grande Reggia - Il Cannocchiale Infinito',music:'reggia',bg
  onEnter:async(f)=>{ if(!F().vanvitell){ await FC.wait(10); await vanvitellTalk(f); } }};
 async function vanvitellTalk(f){
   if(!F().vanvitell){ F().vanvitell=true; FC.Audio.play('vanvitell');
-    await say(null,'{y}Capitolo IV{w} - Il segreto di Van Vitell');
-    await talkList([['Van Vitell','Giovane eroe. Finalmente qualcuno è giunto in mio soccorso.'],[G().name,'Voi siete...'],
-      ['Van Vitell','Luigi Van Vitell, architetto della Grande Reggia. Quello che vedi non è il regno che avevo immaginato.'],
-      ['Van Vitell','Avevo progettato una delle più grandi meraviglie del mondo. Voi ci avete messo le transenne.'],
-      ['Van Vitell','Ma avevamo costruito queste mura per custodire qualcosa di meraviglioso. Non lasciare che i nostri errori cancellino tutto ciò che di bello abbiamo creato.'],
-      ['Van Vitell','La città è bella, anche quando sembra dimenticarlo. Va\'. Il Cristallo attende, oltre lo Scalone e la Sala di Astrea.']]);
-    await say(null,'Van Vitell ti benedice con la Prospettiva Infinita.'); await inn();
+    await FC.chapter(4,'Il segreto di Van Vitell','La Grande Reggia');
+    await cine(true);
+    const st=f.npcs.find(x=>x.id==='vanvitell');
+    FC.Audio.sfx('magic'); FC.flash=8; FC.flashColor='#bfe8ff'; await FC.wait(20); await emote('player','!');
+    await narr('La statua di marmo apre gli occhi. Polvere d\'intonaco cade dalle spalle come neve.');
+    await say('Van Vitell','Giovane eroe. Finalmente qualcuno è giunto in mio soccorso.');
+    await hero('Voi siete...');
+    await say('Van Vitell','Luigi Van Vitell, architetto della Grande Reggia. Quello che vedi non è il regno che avevo immaginato.');
+    await say('Van Vitell','Avevo progettato una delle più grandi meraviglie del mondo. Voi ci avete messo le transenne.');
+    await emote('player','goccia');
+    await say('Van Vitell','Eppure avevamo costruito queste mura per custodire qualcosa di meraviglioso. Non lasciare che i nostri errori cancellino tutto ciò che di bello abbiamo creato.');
+    await say('Van Vitell','La città è bella, anche quando sembra dimenticarlo. Va\'. Il Cristallo attende, oltre lo Scalone e la Sala di Astrea.');
+    await luca('...');
+    await luca('Niente battuta, stavolta. Se l\'è meritato.');
+    await cine(false);
+    FC.Audio.sfx('heal'); await narr('Van Vitell ti benedice con la Prospettiva Infinita. HP e MP ripristinati.'); await inn();
     const r=await FC.choose(['Salva la partita','Prosegui'],{x:150,y:110}); if(r===0){ G().x=f.tx; G().y=f.ty; G().dir=f.dir; await FC.saveGame(); FC.Audio.sfx('save'); }
     FC.Audio.play('reggia'); return; }
   await say('Van Vitell','Riposa, se ne hai bisogno. La prospettiva è infinita, la pazienza degli eroi no.'); await savePoint('La statua di Van Vitell brilla: HP e MP ripristinati.'); FC.Audio.play('reggia');
@@ -469,11 +532,14 @@ const reggia2={name:'Grande Reggia - Scalone dei Leoni',music:'reggia',bg:'palac
  events:[{x:6,y:8,w:5,h:1,cond:()=>!F().lions,on:async(f)=>lions(f)}],
  onEnter:async(f)=>{ if(!F().scalone){ F().scalone=true; f.banner={s:'Scalone dei Leoni',t:120}; } }};
 async function lions(f){ if(F().lions) return;
-  await say(null,'I due leoni di marmo ai lati dello scalone si voltano lentamente verso di te.');
+  await cine(true); FC.Audio.sfx('boom'); FC.addTrauma(.4);
+  await emote(f.npcs.find(x=>x.id==='leoneL'),'rabbia',40); await emote(f.npcs.find(x=>x.id==='leoneR'),'rabbia',40);
+  await narr('I due leoni di marmo ai lati dello scalone voltano la testa. Lentamente. Verso di te.');
   await luca('Ecco. I leoni. Tutti fanno la foto con i leoni. Nessuno chiede ai leoni se vogliono la foto.');
+  await cine(false);
   await FC.battle({enemies:['leone','leone'],bg:'palace',boss:true,music:'boss',scale:1+0.3*G().party.length});
   F().lions=true; f.removeNPC('leoneL'); f.removeNPC('leoneR'); FC.Audio.play('reggia');
-  await say(null,'I leoni tornano immobili. Uno ti fa l\'occhiolino. Forse.'); }
+  await narr('I leoni tornano immobili. Uno ti fa l\'occhiolino. Forse.'); }
 
 // ================= SALA DI ASTREA =================
 const reggia3={name:'Grande Reggia - Sala di Astrea',music:'reggia',bg:'palace',bgColor:'#100808',
@@ -504,12 +570,20 @@ const reggia3={name:'Grande Reggia - Sala di Astrea',music:'reggia',bg:'palace',
    {x:13,y:7,cond:()=>!F().golem,talk:async()=>say(null,'Una porta laterale. Prima occupati del Golem.')}],
  onEnter:async(f)=>{ if(!F().astrea){ F().astrea=true; f.banner={s:'Sala di Astrea',t:120}; } }};
 async function golem(f){ if(F().golem) return;
-  await talkList([['Golem delle Pratiche','Manca l\'allegato B.'],[G().name,'Quale allegato B?'],['Golem delle Pratiche','L\'allegato B non esiste più.'],[G().name,'E allora?'],['Golem delle Pratiche','Serve comunque l\'allegato B. Di Buon Natale.']]);
+  await cine(true); FC.Audio.sfx('boom'); FC.addTrauma(.5);
+  await narr('Una montagna di faldoni si alza dal pavimento. Ha due timbri al posto degli occhi.');
+  const gl=f.npcs.find(x=>x.id==='golem');
+  await say('Golem delle Pratiche','Manca l\'allegato B.');
+  await emote('player','?'); await hero('Quale allegato B?');
+  await say('Golem delle Pratiche','L\'allegato B non esiste più.');
+  await hero('E allora?');
+  await emote(gl,'rabbia'); await say('Golem delle Pratiche','Serve comunque l\'allegato B. Di Buon Natale.');
+  await cine(false);
   await luca('Attento: questo cambia regolamento durante la battaglia. Leggi gli avvisi: ti dirà a cosa è debole.');
   await FC.battle({enemies:['golem'],bg:'palace',boss:true,music:'boss'});
   F().golem=true; f.removeNPC('golem'); FC.Audio.play('reggia');
   f.props=(f.map.props||[]).filter(p=>!p.cond||p.cond()); for(const p of f.props){ if(p.solid) for(const [dx,dy] of p.solid) f.solid[dy][dx]=true; } f.solid[1][6]=false; f.solid[1][7]=false;
-  await say(null,'Tra i faldoni del Golem trovi la {y}Marca da Bollo Suprema{w}! I sigilli della porta del trono si spengono.');
+  FC.Audio.sfx('chest'); await narr('Tra i faldoni del Golem brilla la {y}Marca da Bollo Suprema{w}. I sigilli della porta del trono si spengono, uno dopo l\'altro.');
   await luca('A sinistra è comparsa una fontana. A destra, la Cappella Palatina: facoltativa, ma a Natale un presepe non si nega a nessuno.'); }
 
 // ================= CAPPELLA PALATINA =================
@@ -566,17 +640,30 @@ const trono={name:'Grande Reggia - Sala del Trono',music:()=>F().dissestus?'trea
  events:[{x:1,y:8,w:12,h:1,cond:()=>!F().dissestus,on:async(f)=>dissestusEvent(f)}],
  drawOver:(c,f)=>{ if(F().dissestus) return; c.fillStyle='rgba(80,20,120,'+(0.12+Math.sin(f.t/30)*.05)+')'; c.fillRect(0,0,FC.W,FC.H); }};
 async function dissestusEvent(f){ if(F().dissestus) return;
-  G().chapter=5; FC.Audio.stop(true);
-  await say(null,'{y}Capitolo V{w} - La caduta del Dissesto');
-  await talkList([['Dissestus','Un altro eroe. Quanti ne ho visti, promettere di cambiare il destino di questa città. Tutti uguali. Tutti destinati a fallire.'],
-    [G().name,'Non sono qui per fare promesse.'],['Dissestus','E allora perché sei qui?'],[G().name,'Per una Steam Key.'],['Dissestus','...Cosa?'],
-    ['Dissestus','Io sono il Re Incompiuto. Mi nutro di opere a metà, di rinvii, di "ci vediamo la settimana prossima". Ogni promessa non mantenuta mi ha reso più forte!']]);
+  FC.Audio.stop(true);
+  await FC.chapter(5,'La caduta del Dissesto','Sala del Trono');
+  await cine(true);
+  const ds=f.npcs.find(x=>x.id==='dissestus');
+  await narr('Sul trono dei Borbon siede qualcosa fatto di cantieri, scadenze e cifre rosse. Intorno, il Cristallo Hydralis pulsa di viola.');
+  await say('Dissestus','Un altro eroe. Quanti ne ho visti, promettere di cambiare il destino di questa città. Tutti uguali. Tutti destinati a fallire.');
+  await hero('Non sono qui per fare promesse.');
+  await say('Dissestus','E allora perché sei qui?');
+  await hero('Per una Steam Key.');
+  await emote(ds,'...',60); await say('Dissestus','...Cosa?');
+  await luca('Onestà disarmante. Mi piace.');
+  FC.addTrauma(.6); FC.Audio.sfx('boom');
+  await say('Dissestus','Io sono il Re Incompiuto. Mi nutro di opere a metà, di rinvii, di "ci vediamo la settimana prossima". Ogni promessa non mantenuta mi ha reso più forte!');
+  await cine(false);
   FC.G.flags.preBoss=true; G().x=f.tx; G().y=f.ty; G().dir=f.dir; await FC.saveGame(true);
   await FC.battle({enemies:['dissestus'],bg:'throne',boss:true,music:'boss',noRewards:true});
   // seconda forma
   FC.Audio.stop(); FC.shake=60; FC.Audio.sfx('boom'); FC.flash=20; FC.flashColor='#a040ff';
-  await talkList([['Dissestus','Impossibile... Il bilancio... non quadra...'],['Dissestus','Allora prenderò TUTTO. Il Cristallo! Hydralis, dammi la tua energia!']]);
-  await say(null,'Lo sfondo dorato si frantuma. Il Cristallo diventa viola. Dissestus assorbe Hydralis e si trasforma in un castello deformato, con due zeri al posto degli occhi.');
+  await cine(true);
+  await say('Dissestus','Impossibile... Il bilancio... non quadra...');
+  await say('Dissestus','Allora prenderò TUTTO. Il Cristallo! Hydralis, dammi la tua energia!');
+  FC.Audio.sfx('boom'); FC.addTrauma(1); FC.flash=24; FC.flashColor='#a040ff';
+  await narr('Lo sfondo dorato si frantuma. Il Cristallo diventa viola. Dissestus assorbe Hydralis e si gonfia in un castello deformato, con due zeri al posto degli occhi.');
+  await cine(false);
   await say('Dissestus Omega','IO SONO IL DIVORATORE DEI REGNI. IL VOSTRO NATALE È ORA UNA VOCE DI SPESA.');
   FC.fullHeal();
   await FC.battle({enemies:['omega'],bg:'throne',boss:true,music:'omega',noRewards:true});
@@ -589,12 +676,18 @@ async function dissestusEvent(f){ if(F().dissestus) return;
   await finaleScene(f);
 }
 async function finaleScene(f){
-  G().chapter=6; FC.Audio.play('xmas');
-  await say(null,'{y}Capitolo VI{w} - Il Natale ritrovato');
-  await say(null,'Hydralis torna azzurro. Le fontane si riaccendono, l\'albero di Piazza Dante splende, la Flora si illumina, i bambini ricevono doni.');
-  await say(null,'Le strade hanno ancora le buche. I carri hanno ancora ritardo. Il cantiere è ancora in corso. Giuvann è ancora sulla sedia.');
+  FC.Audio.play('xmas');
+  await FC.chapter(6,'Il Natale ritrovato','La notte della Vigilia');
+  await cine(true);
+  FC.flash=16; FC.flashColor='#bfe8ff'; FC.Audio.sfx('heal');
+  await narr('Hydralis torna azzurro. Le fontane della Reggia si riaccendono, l\'albero di Piazza Dante splende, la Flora si illumina, i bambini ricevono doni.');
+  await narr('Le strade hanno ancora le buche. I carri hanno ancora ritardo. Il cantiere è ancora in corso. Giuvann è ancora sulla sedia.');
   await luca('Non si possono fare miracoli.');
-  await say(null,'Un passaggio segreto si apre alle spalle del trono...');
+  await luca('Ma per stanotte, Casertan è di nuovo bellissima. E questo, '+G().name+', è merito tuo.');
+  await emote('player','cuore');
+  FC.Audio.sfx('door'); FC.addTrauma(.3);
+  await narr('Alle spalle del trono, un passaggio segreto si apre con un sospiro di polvere.');
+  await cine(false);
   F().done=true; f.props=(f.map.props||[]).filter(p=>!p.cond||p.cond()); f.solid[1][6]=false; f.solid[1][7]=false;
   FC.Audio.play('treasure');
 }

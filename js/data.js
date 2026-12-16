@@ -16,6 +16,12 @@ D.PLAYERS=[
  {id:'raffaele',name:'Raffaele',gay:'Raffaello Gayzio',why:'maestro del Rinascimento... e del Rinascimento interiore'},
  {id:'raff',name:'Raff',gay:'Raffaella Gayrrà',why:'tuca tuca, tuca tuca'},
 ];
+// l'eroe di ogni amico (sprite Memoria con tutte le pose; due varianti di capelli controllate fotogramma per fotogramma)
+D.HEROES={
+ giuseppe:{spr:'Actor1:0'}, emanuele:{spr:'Actor1:0',hair:'nero'}, alessandro:{spr:'Actor1:4'}, andrii:{spr:'Actor1:4',hair:'biondo'},
+ ivan:{spr:'Evil1:6'}, mauroloner:{spr:'Actor1:5'}, giovanni:{spr:'Actor1:7'}, pasquale:{spr:'Actor1:2'},
+ raff:{spr:'People1:0'}, matteo:{spr:'People1:1'}, raffaele:{spr:'Actor3:7'},
+};
 D.REFUSE=[
  'Hai appena rifiutato un aumento gratuito delle statistiche. Capisco perché Casertan abbia tutti questi problemi.',
  'Le divinità ti hanno offerto un dono. Tu hai preferito giocare a difficoltà maggiorata. Interessante strategia.',

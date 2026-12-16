@@ -130,11 +130,13 @@ class Field{
     // luce notturna sopra il mondo (calcolata alla prima occasione, dopo il caricamento degli oggetti)
     if(!this.lightsReady){ this.lightsReady=true; this.lights=FC.RTP&&FC.RTP.lightMap?FC.RTP.lightMap(this):null; }
     if(this.lights){ C.drawImage(this.lights.dark,-cx,-cy); C.globalCompositeOperation='lighter'; C.globalAlpha=.85+.15*Math.sin(this.t/22); C.drawImage(this.lights.glow,-cx,-cy); C.globalAlpha=1; C.globalCompositeOperation='source-over'; }
+    if(FC.drawEmotes) FC.drawEmotes(this,C,cx,cy);
     if(z>1) c.drawImage(this.zcv,0,0,SW,SH);
     if(this.snowOn){ c.fillStyle='#ffffff'; for(const s of this.snow) c.fillRect(s.x|0,s.y|0,1,1); }
     if(M.tint){ c.fillStyle=M.tint; c.fillRect(0,0,SW,SH); }
     if(M.drawOver) M.drawOver(c,this);
     if(this.banner){ const b=this.banner; b.t--; if(b.t<=0) this.banner=null; else { const w=Font.width(b.s)+20; c.globalAlpha=Math.min(1,b.t/20); FC.drawWin(c,(SW-w)>>1,20,w,20); Font.draw(c,b.s,((SW-w)>>1)+10,25,'w'); c.globalAlpha=1; } }
+    if(FC.drawCine) FC.drawCine(c);
   }
   drawActor(c,n,x,y){
     if(n.draw){ n.draw(c,x,y,this); return; }

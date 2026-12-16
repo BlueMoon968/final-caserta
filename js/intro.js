@@ -46,13 +46,54 @@ class Boot{ constructor(){ this.t=0; }
   update(){ this.t++; if(this.t>20&&(In.hit('a')||In.hit('b')||In.hit('menu')||this.clicked)){ FC.Audio.unlock(); FC.replace(new Prologue()); } }
   draw(c){ c.fillStyle='#000'; c.fillRect(-FC.LX,-FC.LY,FC.W,FC.H); FC.drawMoon(c,124,80); Font.drawC(c,'Un gioco di Luca',128,98,'p');
     const s=FC.touch?'Tocca lo schermo':'Premi un tasto'; if((this.t>>5)&1) Font.drawC(c,s,128,150,'w'); Font.drawC(c,'Natale 2026 - finalcaserta.bluemoon.moe',128,200,'g'); } }
-// ---------- PROLOGO ----------
-const PRO=['Un tempo, nelle fertili pianure di Terra Laboris,','sorgeva un regno di incomparabile bellezza.','','Protetto dal potere del Cristallo Hydralis,','Casertan prosperava sotto la guida','dei grandi sovrani Borbon.','','I suoi palazzi erano magnifici.','Le sue fontane erano maestose.','Le sue strade...','','...Beh, le sue strade non sono mai state','particolarmente belle.','','Ma questo non è importante.','','Oggi, un\'antica oscurità minaccia il regno.','Il Cristallo si è spento. La Reggia è caduta.','Il debito pubblico ha raggiunto','livelli inimmaginabili.','','Mancano poche ore al Natale.','','E soltanto un eroe potrà riportare','la speranza tra queste terre.'];
-class Prologue{ constructor(){ this.t=0; } enter(){ FC.Audio.play('title'); }
-  update(){ this.t++; if(In.hit('a')||In.hit('b')||In.hit('menu')||this.t>PRO.length*36+340){ FC.replace(new Title()); } }
-  draw(c){ drawTitleBG(c,this.t,['#404060','#606080','#9090b0']); c.fillStyle='rgba(0,0,0,.55)'; c.fillRect(-FC.LX,-FC.LY,FC.W,FC.H);
-    const y0=H+10-this.t*.42; PRO.forEach((l,i)=>{ const y=y0+i*12; if(y>-10&&y<H) Font.drawC(c,l,128,Math.round(y),'w'); });
-    { const sk=FC.keyName('a')+': salta'; Font.draw(c,sk,W-8-Font.width(sk),H-12,'g'); } } }
+// ---------- PROLOGO: racconto a quadri ----------
+const PRO=[
+ {bg:'dusk', t:['Un tempo, nelle fertili pianure di Terra Laboris,','sorgeva un regno di incomparabile bellezza.']},
+ {bg:'crystal', t:['Protetto dal potere del Cristallo Hydralis,','Casertan prosperava sotto la guida dei grandi sovrani Borbon.']},
+ {bg:'dusk', t:['I suoi palazzi erano magnifici. Le sue fontane erano maestose.','Le sue strade...'], t2:['...beh, le sue strade non sono mai state','particolarmente belle. Ma questo non è importante.'], gag:'bucavor'},
+ {bg:'dark', t:['Oggi, un\'antica oscurità minaccia il regno.','Il Cristallo si è spento. La Reggia è caduta.']},
+ {bg:'debt', t:['Il debito pubblico ha raggiunto','livelli inimmaginabili.']},
+ {bg:'night', t:['Mancano poche ore al Natale. E soltanto un eroe','potrà riportare la speranza tra queste terre.']},
+];
+const PANEL=300, FADE=26;
+class Prologue{ constructor(){ this.t=0; this.i=0; this.pt=0; this.snow=[]; } enter(){ FC.Audio.play('title'); }
+  update(){ this.t++; this.pt++;
+    if(In.hit('b')||In.hit('menu')){ FC.replace(new Title()); return; }
+    const P=PRO[this.i], len=PANEL+(P.t2?160:0);
+    if(In.hit('a')&&this.pt>30&&this.pt<len-FADE) this.pt=len-FADE;
+    if(this.pt>=len){ this.i++; this.pt=0; if(this.i>=PRO.length){ FC.replace(new Title()); } } }
+  draw(c){ const P=PRO[Math.min(this.i,PRO.length-1)], WW=FC.W, HH=FC.H, len=PANEL+(P.t2?160:0), t=this.pt;
+    c.save(); c.translate(-FC.LX,-FC.LY);
+    c.fillStyle='#000'; c.fillRect(0,0,WW,HH);
+    const pan=Math.round(t*.06);
+    if(P.bg==='dusk'||P.bg==='night'||P.bg==='dark'){ const im=P.bg==='dusk'?FC.Wide.dusk():FC.Wide.title(); if(im){ c.drawImage(im,-8+pan*(P.bg==='night'?-1:1)*.5,0,WW+16,HH); }
+      if(P.bg==='dark'){ c.fillStyle='rgba(40,0,60,.55)'; c.fillRect(0,0,WW,HH);
+        // Dissestus: un'ombra enorme che sale dietro la Reggia, con due occhi rossi
+        const ds=FC.BM&&FC.BM.img.dissestus; if(ds){ const a=Math.min(1,t/90), sc=2.2, w=ds.width*sc, h=ds.height*sc, top=Math.round(118-h*.62+Math.max(0,60-t*.5));
+          const [tc,tx]=FC.makeCanvas(ds.width,ds.height); tx.drawImage(FC.BM.white('dissestus'),0,0); tx.globalCompositeOperation='source-in'; tx.fillStyle='#12051e'; tx.fillRect(0,0,ds.width,ds.height);
+          c.save(); c.beginPath(); c.rect(0,0,WW,118); c.clip(); c.globalAlpha=a*.95; c.imageSmoothingEnabled=false; c.drawImage(tc,Math.round(WW/2-w/2),top,w,h);
+          if(t>70&&(t>>4)%9){ c.fillStyle='#ff2a3a'; c.fillRect(WW/2-14,top+Math.round(h*.16),5,2); c.fillRect(WW/2+9,top+Math.round(h*.16),5,2); }
+          c.restore(); }
+        const cr=FC.RM&&FC.RM.ui('hydralis_off'); if(cr){ c.globalAlpha=.9; c.drawImage(cr,WW/2-12,104); c.globalAlpha=1; } } }
+    if(P.bg==='crystal'){ const im=FC.Wide.title(); if(im){ c.drawImage(im,0,0); c.fillStyle='rgba(0,4,24,.62)'; c.fillRect(0,0,WW,HH); }
+      const cy=88+Math.sin(t/30)*3; c.save(); c.globalCompositeOperation='lighter';
+      for(let k=0;k<12;k++){ const a=k/12*Math.PI*2+t/200; c.fillStyle='rgba(110,170,255,.06)'; c.beginPath(); c.moveTo(WW/2,cy); c.lineTo(WW/2+Math.cos(a)*300,cy+Math.sin(a)*300); c.lineTo(WW/2+Math.cos(a+.12)*300,cy+Math.sin(a+.12)*300); c.fill(); }
+      [44,32,22].forEach((r,k)=>{ c.fillStyle=`rgba(120,190,255,${.08+k*.05})`; c.beginPath(); c.arc(WW/2,cy+24,r,0,7); c.fill(); }); c.restore();
+      const cr=FC.RM&&FC.RM.ui('hydralis_blue'); if(cr){ c.imageSmoothingEnabled=false; c.drawImage(cr,Math.round(WW/2-cr.width),Math.round(cy),cr.width*2,cr.height*2); } }
+    if(P.bg==='debt'){ const n=Math.min(42000000,Math.floor(Math.pow(Math.min(1,t/150),2.2)*42000000)); const str=n.toLocaleString('it-IT');
+      for(let k=0;k<30;k++){ c.fillStyle=`rgba(160,20,30,${.05+.04*Math.sin(k+t/20)})`; c.fillRect(0,k*9,WW,4); }
+      if(FC.bigText) FC.bigText(c,str+' Guil',WW/2,100,3,['#ff9a8a','#d0202a','#7a0a14'],'#200006'); }
+    if(P.gag&&t>PANEL-40){ const im=FC.BM&&FC.BM.img[P.gag]; if(im){ const up=Math.min(1,(t-(PANEL-40))/22); const s=.9, w=im.width*s, h=im.height*s; c.save(); c.beginPath(); c.rect(0,0,WW,HH-58); c.clip(); c.drawImage(im,Math.round(WW*0.76-w/2),Math.round(HH-58-up*h*.75),w,h); c.restore(); } }
+    // neve
+    if(P.bg!=='debt'){ if(this.snow.length<90&&Math.random()<.5) this.snow.push({x:Math.random()*WW,y:-2,v:.25+Math.random()*.4}); c.fillStyle='#fff'; for(const f of this.snow){ f.y+=f.v; f.x+=Math.sin(f.y/18)*.2; c.fillRect(f.x|0,f.y|0,1,1); } this.snow=this.snow.filter(f=>f.y<HH); }
+    // testo in fascia, con dissolvenza
+    const lines=(P.t2&&t>PANEL-20)?P.t2:P.t; const ta=Math.min(1,Math.max(0,(t-(lines===P.t2?PANEL-20:20))/30));
+    c.fillStyle='rgba(4,6,20,.72)'; c.fillRect(0,HH-58,WW,40); c.fillStyle='rgba(200,160,74,.8)'; c.fillRect(60,HH-58,WW-120,1); c.fillRect(60,HH-19,WW-120,1);
+    c.globalAlpha=ta; lines.forEach((l,k)=>Font.drawC(c,l,WW/2,HH-52+k*14,'w',true,460)); c.globalAlpha=1;
+    // dissolvenze tra i quadri
+    const fa=t<FADE?1-t/FADE:t>len-FADE?(t-(len-FADE))/FADE:0; if(fa>0){ c.fillStyle=`rgba(0,0,0,${fa})`; c.fillRect(0,0,WW,HH); }
+    const sk=FC.keyName('a')+': avanti   '+FC.keyName('b')+': salta'; Font.draw(c,sk,WW-10-Font.width(sk),6,'g');
+    c.restore(); } }
 // ---------- TITOLO ----------
 class Title{ constructor(){ this.t=0; this.i=0; this.opts=['Inizia l\'avventura','Crediti']; }
   enter(){ if(FC.Audio.current()!=='title') FC.Audio.play('title'); }
@@ -180,77 +221,29 @@ class GayName{ constructor(p){ this.p=p; this.t=0; this.started=false; } enter()
 class ClassSel{ constructor(p,gay){ this.p=p; this.gay=gay; this.i=0; this.t=0; }
   update(){ this.t++; const n=D.CLASS_ORDER.length;
     if(In.nav('down')||In.nav('right')){ this.i=(this.i+1)%n; FC.Audio.sfx('move'); } if(In.nav('up')||In.nav('left')){ this.i=(this.i+n-1)%n; FC.Audio.sfx('move'); }
-    if(In.hit('a')){ FC.Audio.sfx('ok'); FC.replace(new Custom(this.p,this.gay,D.CLASS_ORDER[this.i])); } }
+    if(In.hit('a')&&!this.go){ this.go=true; FC.Audio.sfx('ok'); startNew(this.p,this.gay,D.CLASS_ORDER[this.i]); } }
   draw(c){ drawTitleBG(c,this.t); FC.drawWin(c,0,0,W,22); Font.draw(c,'Scegli la tua classe',8,6,'y');
     FC.drawWin(c,0,24,116,96); D.CLASS_ORDER.forEach((k,i)=>Font.draw(c,D.CLASSES[k].name+(this.gay?' Gay':''),18,30+i*14,'w')); FC.drawHand(c,4,30+this.i*14);
-    const k=D.CLASS_ORDER[this.i], cl=D.CLASSES[k]; const look={skin:1,hair:'corti',hairColor:'castano',beard:'nessuna',acc:'classe',outfit:0};
+    const k=D.CLASS_ORDER[this.i], cl=D.CLASSES[k]; const look=FC.heroLook(this.p.id);
     FC.drawWin(c,116,24,140,96); const b=FC.Chars.battle(look,k); c.save(); c.scale(2,2); FC.drawBattlePose(c,b.strike,65,27); FC.drawBattlePose(c,b[['stand','cast'][(this.t>>6)%2]],97,27); c.restore();
     const s=cl.s; const rows=[['HP',s.hp,260],['MP',s.mp,80],['ATK',s.atk,26],['DIF',s.def,18],['MAG',s.mag,26],['VEL',s.spd,20]];
     FC.drawWin(c,0,122,W,102); rows.forEach(([n,v,mx],i)=>{ const y=128+i*11; const vv=this.gay?Math.round(v*1.1):v; Font.draw(c,n,8,y,'y'); Font.draw(c,String(vv),36,y,'w'); c.fillStyle='#101030'; c.fillRect(62,y+2,64,5); c.fillStyle=this.gay?['#ff5050','#ffa030','#ffe040','#50e050','#50a0ff','#c050ff'][i]:'#60a0f0'; c.fillRect(62,y+2,Math.round(64*Math.min(1,vv/mx)),5); });
     const dl=Font.wrap(cl.desc,116); const lh=dl.length>5?10:11; dl.slice(0,6).forEach((l,i)=>Font.draw(c,l,134,128+i*lh,'w'));
     const sk=cl.skills.map(x=>D.SKILLS[x].name).join(', '); Font.draw(c,'Abilità: '+sk,8,196,'c',true,240);
     Font.draw(c,'Suprema: '+D.SKILLS[cl.sup].name,8,207,'p',true,240); } }
-// ---------- PERSONALIZZAZIONE ----------
-const HAIRSTYLES=[['corti','Corti'],['spettinati','Spettinati'],['lunghi','Lunghi'],['cresta','Cresta'],['codino','Codino'],['ricci','Ricci'],['calvo','Calvo']];
-const HAIRCOLS=[['nero','Neri'],['castano','Castani'],['biondo','Biondi'],['rosso','Rossi'],['grigio','Grigi'],['bianco','Bianchi'],['blu','Blu'],['rosa','Rosa'],['verde','Verdi']];
-const BEARDS=[['nessuna','Nessuna'],['pizzetto','Pizzetto'],['barba','Barba'],['baffi','Baffi']];
-const ACCS=[['classe','Copricapo di classe'],['nessuno','Nessuno'],['natale','Cappello di Natale'],['occhiali','Occhiali'],['fascia','Fascia'],['mago','Cappello da mago'],['coppola','Cappellino'],['corona','Corona di cartone']];
-class Custom{ constructor(p,gay,cls){ this.p=p; this.gay=gay; this.cls=cls; this.t=0; this.i=0;
-    this.look={skin:1,hair:'corti',hairColor:'castano',beard:'nessuna',acc:'classe',outfit:0};
-    this.rows=[['Carnagione',()=>['Chiara','Rosata','Olivastra','Ambrata','Scura'][this.look.skin],d=>{ this.look.skin=(this.look.skin+d+5)%5; }],
-      ['Capelli',()=>HAIRSTYLES.find(h=>h[0]===this.look.hair)[1],d=>{ this.showHead(); const i=HAIRSTYLES.findIndex(h=>h[0]===this.look.hair); this.look.hair=HAIRSTYLES[(i+d+HAIRSTYLES.length)%HAIRSTYLES.length][0]; }],
-      ['Colore capelli',()=>HAIRCOLS.find(h=>h[0]===this.look.hairColor)[1],d=>{ this.showHead(); const i=HAIRCOLS.findIndex(h=>h[0]===this.look.hairColor); this.look.hairColor=HAIRCOLS[(i+d+HAIRCOLS.length)%HAIRCOLS.length][0]; }],
-      ['Barba',()=>BEARDS.find(h=>h[0]===this.look.beard)[1],d=>{ this.showHead(); const i=BEARDS.findIndex(h=>h[0]===this.look.beard); this.look.beard=BEARDS[(i+d+BEARDS.length)%BEARDS.length][0]; }],
-      ['Abito',()=>FC.Chars.OUTFITS[this.cls][this.look.outfit].name,d=>{ this.look.outfit=(this.look.outfit+d+4)%4; }],
-      ['Accessorio',()=>ACCS.find(h=>h[0]===this.look.acc)[1],d=>{ const i=ACCS.findIndex(h=>h[0]===this.look.acc); this.look.acc=ACCS[(i+d+ACCS.length)%ACCS.length][0]; }],
-      ['Casuale!',()=>'',()=>{ this.random(); }],['Conferma',()=>'',null]];
-    if(FC.MEM&&FC.MEM.ready) this.memRows(); }
-  // personalizzazione per gli sprite Memoria: aspetto, colore capelli, carnagione, abito
-  memRows(){ const M=FC.MEM, H=M.HERO[this.cls]||[]; const L=this.look;
-    Object.assign(L,{aspect:0,hairColor:'orig',skinTone:-1,outfit:0});
-    const HC=[['orig','Originale']].concat(HAIRCOLS), SK=['Originale','Chiara','Rosata','Olivastra','Ambrata','Scura'];
-    const hasHair=()=>{ const g=M.G[H[L.aspect|0]]; return g&&g.hair&&g.hair.length; };
-    const cyc=(v,d,n)=>(v+d+n)%n;
-    this.rows=[];
-    if(H.length>1) this.rows.push(['Aspetto',()=>'Variante '+((L.aspect|0)+1)+' di '+H.length,d=>{ L.aspect=cyc(L.aspect|0,d,H.length); if(!hasHair()) L.hairColor='orig'; }]);
-    this.rows.push(['Colore capelli',()=>hasHair()?HC.find(h=>h[0]===L.hairColor)[1]:'Coperti (copricapo)',d=>{ if(!hasHair()){ FC.Audio.sfx('buzz'); return; } const i=HC.findIndex(h=>h[0]===L.hairColor); L.hairColor=HC[cyc(i,d,HC.length)][0]; }]);
-    this.rows.push(['Carnagione',()=>SK[L.skinTone+1],d=>{ L.skinTone=cyc(L.skinTone+1,d,SK.length)-1; }]);
-    this.rows.push(['Abito',()=>M.OUTFIT_NAMES[L.outfit|0],d=>{ L.outfit=cyc(L.outfit|0,d,M.OUTFIT_NAMES.length); }]);
-    this.rows.push(['Casuale!',()=>'',()=>{ this.random(); }],['Conferma',()=>'',null]);
-    this.mem=true; }
-  showHead(){ if(this.mem) return; if(this.look.acc==='classe'){ this.look.acc='nessuno'; FC.notify('Copricapo tolto: ora si vedono capelli e barba',120); } }
-  random(){ if(this.mem){ const M=FC.MEM, H=M.HERO[this.cls]||[], L=this.look; L.aspect=FC.rnd(0,H.length-1); const g=M.G[H[L.aspect]]; L.hairColor=g&&g.hair&&g.hair.length&&Math.random()<.7?FC.pick(HAIRCOLS)[0]:'orig'; L.skinTone=FC.rnd(-1,4); L.outfit=FC.rnd(0,3); return; }
-    this.look.skin=FC.rnd(0,4); this.look.hair=FC.pick(HAIRSTYLES)[0]; this.look.hairColor=FC.pick(HAIRCOLS)[0]; this.look.beard=FC.pick(BEARDS)[0]; this.look.outfit=FC.rnd(0,3); this.look.acc=FC.pick(ACCS)[0]; }
-  update(){ this.t++; const n=this.rows.length;
-    if(In.nav('down')){ this.i=(this.i+1)%n; FC.Audio.sfx('move'); } if(In.nav('up')){ this.i=(this.i+n-1)%n; FC.Audio.sfx('move'); }
-    const r=this.rows[this.i];
-    if(r[2]&&(In.nav('right')||In.nav('left'))){ r[2](In.nav('left')||In.held.left?-1:1); FC.Audio.sfx('tick'); }
-    if(In.hit('b')){ FC.Audio.sfx('back'); FC.replace(new ClassSel(this.p,this.gay)); return; }
-    if(In.hit('a')){ if(r[0]==='Conferma') this.done(); else if(r[0]==='Casuale!'){ this.random(); FC.Audio.sfx('ok'); } else { r[2](1); FC.Audio.sfx('tick'); } } }
-  async done(){ FC.Audio.sfx('ok'); const p=this.p;
-    FC.newGame({id:p.id,gay:this.gay,gayName:p.gay,realName:p.name,cls:this.cls,look:Object.assign({},this.look)});
-    try{ await FC.API.start(FC.session.id,FC.session.pin); }catch(e){}
-    await FC.saveGame(true);
-    await FC.startField('casa',4,4,'down'); }
-  draw(c){ drawTitleBG(c,this.t); FC.drawWin(c,0,0,W,22); Font.draw(c,'Personalizza il tuo eroe - '+D.CLASSES[this.cls].name+(this.gay?' Gay':''),8,6,'y');
-    FC.drawWin(c,0,24,120,124); const fr=FC.Chars.field(this.look,this.cls); const dirs=['down','left','up','right']; const dd=dirs[(this.t>>6)%4]; const k=(this.t>>3)%4;
-    const f0=fr[dd][k%fr[dd].length];
-    if(this.mem){ c.save(); c.imageSmoothingEnabled=false; c.drawImage(f0,8,2,32,46,4,34,64,92); c.restore();
-      const b=FC.Chars.battle(this.look,this.cls); FC.drawBattlePose(c,b[['stand','stand','strike','cast'][(this.t>>5)%4]],78,92); }
-    else { const big=FC.Chars.OX?1:0;
-    c.save(); c.imageSmoothingEnabled=false; c.drawImage(f0,big?6:12,big?26:36,f0.width*2,f0.height*2); c.restore();
-    const sy=big?38:48; c.drawImage(fr.down[0],big?56:52,sy); c.drawImage(fr.left[(this.t>>4)%3],big?76:72,sy); c.drawImage(fr.up[0],big?96:92,sy);
-    const b=FC.Chars.battle(this.look,this.cls); FC.drawBattlePose(c,b[['stand','stand','strike','cast'][(this.t>>5)%4]],62,104); }
-    FC.drawWin(c,120,24,136,124); this.rows.forEach((r,i)=>{ const y=30+i*14; Font.draw(c,r[0],134,y,r[0]==='Conferma'?'y':r[0]==='Casuale!'?'c':'g'); });
-    const cur=this.rows[this.i]; const vv=cur[1](); FC.drawWin(c,0,150,W,74); if(vv) { Font.draw(c,cur[0]+':',8,158,'y'); Font.draw(c,'< '+vv+' >',8+Font.width(cur[0]+': '),158,'w'); }
-    FC.drawHand(c,122,30+this.i*14);
-    Font.draw(c,FC.touch?'Croce sinistra/destra per cambiare.':'Frecce sinistra/destra per cambiare.',8,172,'g'); Font.draw(c,this.mem?'Le scelte sono solo estetiche.':'Gli accessori sono solo stile.',8,182,'g');
-    Font.draw(c,(this.gay?this.p.gay:this.p.name)+', '+D.CLASSES[this.cls].name+(this.gay?' Gay':''),8,200,this.gay?'p':'y'); } }
+// ---------- AVVIO PARTITA ----------
+// ogni amico ha il suo eroe, scelto a mano (D.HEROES): niente ricolorazioni automatiche, niente glitch
+FC.heroLook=id=>Object.assign({},(D.HEROES&&D.HEROES[id])||{spr:'Actor1:0'});
+async function startNew(p,gay,cls){
+  FC.newGame({id:p.id,gay,gayName:p.gay,realName:p.name,cls,look:FC.heroLook(p.id)});
+  try{ await FC.API.start(FC.session.id,FC.session.pin); }catch(e){}
+  await FC.saveGame(true);
+  await FC.startField('casa',3,3,'down'); }
 
 // avvio mappa
 FC.startField=async(map,x,y,dir)=>{
   await FC.fade(1,16); const f=new FC.Field(); FC.field=f; FC.replace(f); f.busy=true; await f.load(map,x,y,dir); await FC.fade(0,16); f.busy=false; await f.runEnter();
 };
-FC.Boot=Boot; FC.Custom=Custom; FC.ClassSel=ClassSel;
-[Boot,Prologue,Title,Credits,Identity,Pin,AfterLogin,GayName,ClassSel,Custom].forEach(K=>K.prototype.legacy=true);
+FC.Boot=Boot; FC.ClassSel=ClassSel;
+[Boot,Prologue,Title,Credits,Identity,Pin,AfterLogin,GayName,ClassSel].forEach(K=>K.prototype.legacy=true);
 })();

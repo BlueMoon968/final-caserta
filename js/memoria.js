@@ -13,13 +13,13 @@ MEM.COMP={marko:'Evil1:7',auroria:'Actor2:3',servillo:'Evil1:2',peppe:'Actor1:6'
 MEM.NPC={
   giuvann:{s:'Evil1:1'}, strisce1:{s:'People3:5',hue:.55}, strisce2:{s:'People3:5',hue:.55}, vanvitell:{s:'People3:0',stone:1},
   oste:{s:'People3:4'}, tombola:{s:'Actor2:1'}, bardo:{s:'Actor2:5'}, sciacallo:{s:'Actor2:4'}, vigile:{s:'Actor3:6'},
-  turista:{s:'People3:2',hue:.85}, anziano:{s:'Actor2:6',hair:'bianco'}, giovane1:{s:'People1:0',hair:'nero'}, giovane2:{s:'People3:3'},
+  turista:{s:'People3:2',hue:.85}, anziano:{s:'Actor2:6',hair:'bianco'}, giovane1:{s:'People3:1'}, giovane2:{s:'People3:3'},
   mago:{s:'Actor2:2'}, pendolare:{s:'Actor3:0'}, operaio:{s:'Actor3:4',hue:.12}, nonna:{s:'Actor3:1',hair:'grigio'}, babbo:{s:'People3:0',hue:.9,hair:'bianco'},
   zampognaro:{s:'Actor2:7'}, ufficiale:{s:'Actor3:6',hue:.42}, ufficiale2:{s:'Actor3:6',hue:.42}, guardiano:{s:'People3:7'}, tifoso:{s:'People3:5',hue:.95},
   outlet:{s:'People3:2',hue:.62}, marcyrival:{s:'Actor2:4',hue:.5}, custode:{s:'People3:4',hue:.3}, pendolare2:{s:'Actor3:0',hair:'grigio'},
   funzionario:{s:'People3:5'}, donmario:{s:'Actor2:7',sat:.15}, svuota:{s:'Actor3:4'}, dama:{s:'People3:3',hair:'rosa',hue:.4},
 };
-const POOL=['People3:1','People3:4','People3:6','Actor2:1','Actor2:6','Actor3:0','Actor3:1','People1:0','Actor2:7','People3:7'];
+const POOL=['People3:1','People3:4','People3:6','Actor2:1','Actor2:6','Actor3:0','Actor3:1','Actor2:7','People3:7'];
 const HAIRBASE={nero:'#403848',castano:'#784424',biondo:'#ecc458',rosso:'#d04824',grigio:'#9c9ca8',bianco:'#e4e4ec',blu:'#3c5cd0',rosa:'#f474b4',verde:'#48a850'};
 const SKINBASE=['#fcd8b4','#e8b088','#d09868','#aa6e46','#7a4a30'];
 MEM.HAIRBASE=HAIRBASE; MEM.SKINBASE=SKINBASE;

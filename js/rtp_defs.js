@@ -56,6 +56,13 @@ Object.assign(P,{
   throne:  {s:'int',x:27,y:13,w:3,h:3,ox:-8},
   fire:    {s:'int',fr:[[4,4],[4,5],[4,6],[4,7]],w:1,h:1},
   sign:    {px:'sign'},
+  // arredi in più dal tileset interno OpenRTP
+  bookshelf:{s:'int',x:18,y:1,w:3,h:2}, lowShelf:{s:'int',x:27,y:4,w:2,h:1}, clock:{s:'int',x:29,y:12,w:1,h:2},
+  piano:{s:'int',x:28,y:11,w:2,h:1}, painting:{s:'int',x:24,y:2,w:1,h:1}, painting2:{s:'int',x:26,y:2,w:1,h:1}, paintWide:{s:'int',x:24,y:3,w:2,h:1},
+  rug:{s:'int',x:18,y:3,w:3,h:3}, candle:{s:'int',x:24,y:6,w:1,h:1}, vase:{s:'int',x:25,y:7,w:1,h:1}, flowers:{s:'int',x:26,y:9,w:1,h:1},
+  chairL:{s:'int',x:27,y:9,w:1,h:1}, chairR:{s:'int',x:28,y:9,w:1,h:1}, dresser:{s:'int',x:29,y:8,w:1,h:2}, longTable:{s:'int',x:25,y:10,w:3,h:1},
+  roundTable:{s:'int',x:26,y:7,w:1,h:1}, stool:{s:'int',x:26,y:8,w:1,h:1}, bottle:{s:'int',x:27,y:7,w:1,h:1}, lantern:{s:'int',x:26,y:6,w:1,h:1},
+  roast:{s:'int',x:27,y:6,w:1,h:1}, salad:{s:'int',x:28,y:6,w:1,h:1}, window:{s:'int',x:24,y:1,w:1,h:1}, books:{s:'int',x:25,y:0,w:1,h:1}, shield:{s:'int',x:23,y:8,w:1,h:1},
   lamp:{px:'lamp',slow:2}, fir:{px:'fir',slow:2}, casetta:{px:'casetta',slow:2}, luminarie:{px:'luminarie',slow:2},
   cone:{px:'cone'}, barrier:{px:'barrier'}, dumpster:{px:'dumpster'}, pothole:{px:'pothole',ox:1,oy:-3},
   crate:   {s:'ext',x:25,y:3,w:1,h:1},

@@ -117,7 +117,8 @@ js/data.js          classi, abilità, oggetti, nemici, compagni, nomi
 js/battle.js        battaglie ATB in stile FF (modalità attesa)
 js/field.js         esplorazione e menu di pausa
 js/maps.js          mappe, NPC, storia (capitoli I-VI)
-js/intro.js         titolo, identità, PIN, nome, classe, aspetto
+js/intro.js         prologo illustrato, titolo, identità, PIN, nome, classe
+js/story.js         regia: dialoghi con ritratto, narratore, voci, fumetti, bande, cartelli dei capitoli
 js/treasure.js      tesoro, riscatto e premio
 js/state.js         stato, statistiche, salvataggi, API Supabase
 ```
@@ -126,7 +127,7 @@ js/state.js         stato, statistiche, salvataggi, API Supabase
 
 - 11 identità, ognuna con il proprio nome leggendario "Gay" (accettarlo dà +10% a tutte le statistiche e il suffisso "Gay" alla classe; rifiutarlo... Lukhà se lo ricorda).
 - 6 classi (Cavaliere, Dragone, Monaco, Mago Nero, Mago Bianco, Ladro), ognuna con abilità e una Suprema.
-- Personalizzazione dello sprite: carnagione, capelli, colore, barba, abito, accessorio (anche il cappello di Natale).
+- Ogni amico ha il suo eroe fisso (`D.HEROES` in `js/data.js`): niente personalizzazione, niente glitch.
 - 8 compagni segreti (ne compaiono 4 per partita, massimo 2 nel gruppo), reclutabili con dialoghi, quiz e mini-prove.
 - Casertan esplorabile, taverna, Giardini della Flora (facoltativi, con il Krampus dell'anno scorso), la Grande Reggia con Scalone dei Leoni, Sala di Astrea, Cappella Palatina e Sala del Trono.
 - Boss: ZTL-01, Krampus delle Proroghe, Leoni di Marmo, Golem delle Pratiche Perdute, Dissestus e Dissestus Omega (serve il Pass di Giuvann).
@@ -178,5 +179,15 @@ Limiti noti: la posa "in ginocchio" dei compagni è ricavata dalla posa accovacc
 - **Audio** (`audio-design`): bus dedicato per abbassare la musica sotto jingle e impatti forti senza toccare il volume scelto, piccole variazioni di intonazione e volume sui colpi ripetuti, un solo suono se due colpi arrivano nello stesso istante.
 - **Salvataggi** (`save-systems`): ogni salvataggio porta versione e data; al caricamento viene migrato e validato (campi mancanti, mappe o compagni inesistenti, numeri impossibili). Un salvataggio di una versione più nuova non viene caricato né sovrascritto. Se la copia sul dispositivo è più recente di quella online (per esempio dopo un salvataggio offline), si riprende quella e la si rimanda al server. Schema e funzioni di Supabase sono invariati.
 - **Numeri da RPG** (`rpg`): togliere e rimettere un equipaggiamento riporta le statistiche esattamente come prima. Cambiare equipaggiamento ora mantiene la proporzione di HP e MP, quindi non si può più curare togliendo e rimettendo la Ricevuta. La tabella dei colpi per abbattere i nemici rientra negli obiettivi, quindi il bilanciamento non è cambiato.
+
+## Versione «professionale» (regia, illustrazioni, eroi fissi)
+
+- **Eroi fissi:** la personalizzazione è stata tolta perché le ricolorazioni automatiche creavano glitch. Ogni amico ha un eroe scelto a mano tra i personaggi Memoria con tutte le pose di battaglia: Giuseppe (cavaliere col mantello rosso), Emanuele (lo stesso, capelli neri), Alessandro (condottiero), Andrii (lo stesso, biondo), Ivan (armatura con le corna), Mauroloner (mago), Giovanni (sacerdote in bianco), Pasquale (capelli rossi), Raff (capelli rosa), Matteo (sportivo), Raffaele (capelli lunghi). Le due varianti di capelli sono controllate fotogramma per fotogramma. Si cambiano in `D.HEROES`; i salvataggi vecchi passano da soli al nuovo eroe.
+- **Dialoghi:** riquadro con ritratto (busto ricavato dallo sprite, quindi stesso stile), targhetta col nome, "voce" sonora diversa per personaggio, narratore in una fascia scura centrata, Lukhà con il suo ritratto della luna. Ritratti anche per Krampus, Dissestus e gli altri mostri che parlano.
+- **Regia delle scene:** cartelli dei capitoli a tutto schermo, bande cinematografiche, fumetti di emozione (! ? ... nota, rabbia, cuore, goccia), PNG che entrano in scena, scosse e lampi sui momenti forti. Le scene principali sono riscritte con la stessa trama, gli stessi personaggi e le battute del Lore Bible, più battute dell'eroe, reazioni e ritmo.
+- **Prologo illustrato:** sei quadri con dissolvenze (età d'oro della Reggia, il Cristallo, la buca della battuta sulle strade, l'ombra di Dissestus dietro la Reggia, i 42 milioni, la notte di Natale). A avanza, B salta.
+- **Titolo:** illustrazione disegnata pixel per pixel della Reggia di notte sotto la neve, con il cantiere al posto della cupola mai costruita.
+- **Battaglie:** fondali in prospettiva calcolata (città, varco ZTL con le strisce blu, bosco della Flora, saloni della Reggia, sala del trono) al posto dei pavimenti visti dall'alto.
+- **Interni:** casa e taverna arredate con librerie, orologio a pendolo, tappeti, quadri, cibo sui tavoli, pianoforte.
 
 Buon Natale!

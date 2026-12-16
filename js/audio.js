@@ -219,6 +219,11 @@ function blip(type,f1,f2,dur,vol){ const t=ac.currentTime; const o=ac.createOsci
 function duck(db,hold){ if(!duckBus) return; const t=ac.currentTime, g=duckBus.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value,t);
   g.linearRampToValueAtTime(Math.pow(10,db/20),t+0.03); g.setTargetAtTime(1,t+hold,0.15); }
 Audio.duck=duck;
+// "voce" dei dialoghi: un bip corto per ogni paio di lettere, timbro e altezza diversi per personaggio
+Audio.voice=(pitch,wave)=>{ if(!ac||!sfxBus) return; const t=ac.currentTime; if(Audio._vAt&&t-Audio._vAt<0.045) return; Audio._vAt=t;
+  PV=1; VV=1; const f=420*pitch*(0.97+Math.random()*.06); blip(wave||'square',f,f*0.92,0.04,0.028); };
+// stacchetto dei cartelli di capitolo
+Audio.sting=()=>{ if(!ac||!sfxBus) return; PV=1; VV=1; [392,523,659,784].forEach((f,i)=>setTimeout(()=>blip('triangle',f,0,0.9-i*.12,0.07),i*120)); duck(-8,1.4); };
 const VARY={hit:1,slash:1,crit:1,miss:1,move:.4,tick:.4,coin:.5,door:1}, DUCK={level:[-9,.6],chest:[-8,.45],save:[-6,.5],boom:[-6,.5],crit:[-4,.2],enc:[-6,.3]}, lastAt={};
 Audio.sfx=(n)=>{
   if(!ac) return; const t=ac.currentTime;
