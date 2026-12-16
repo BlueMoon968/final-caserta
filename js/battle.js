@@ -207,6 +207,9 @@ class Battle{
     if(t.side==='p' && t.st.cover && t.st.cover.alive && t.st.cover!==t){ const c=t.st.cover; this.pop(t,'Assist!','c'); t=c; n=Math.round(n*.6); }
     if(t.st.defend) n=Math.round(n*.5);
     t.hp-=n; this.pop(t,n,col||'w'); t.hit=10;
+    // feedback a livelli (game-feel): normale / critico o colpo di grazia, più rinculo visivo del bersaglio
+    if(n>0){ const fatal=t.hp<=0, big=col==='y'||(fatal&&t.side==='e'&&this.o.boss);
+      FC.feedback(big?'large':(fatal||t.side==='p'||n>=t.maxhp*.2)?'medium':'small'); t.kx=(t.side==='e'?-1:1)*(big?6:3); }
     if(t.st.sleep){ delete t.st.sleep; }
     if(t.hp<=0){ if(t.passive==='immortale' && !t.usedImm){ t.usedImm=true; t.hp=1; this.pop(t,'Immortale!','y'); }
       else { t.hp=0; this.kill(t); } }
@@ -363,14 +366,16 @@ class Battle{
     for(const u of this.E){ if(!u.alive && !u.dying) continue; let spr=this.espr(u,u.flash);
       if(this.state==='intro'){ const k=Math.min(1,this.t/30); L.globalAlpha=k; L.drawImage(spr,Math.round(u.x-(1-k)*30),u.y); L.globalAlpha=1; continue; }
       if(u.dying){ u.dying++; L.globalAlpha=Math.max(0,1-u.dying/30); L.drawImage(this.espr(u,true),u.x,u.y); L.globalAlpha=1; if(u.dying>30) u.dying=0; continue; }
-      if(u.hit>0){ u.hit--; if(u.hit%4<2) continue; }
-      L.drawImage(spr,u.x+(u.hit>0?1:0),u.y); }
+      if(u.hit>0){ u.hit--; if(u.hit<7&&u.hit%4<2) continue; } // primi frame: sagoma bianca, poi lampeggio
+      const kx=u.kx||0; if(kx){ u.kx=Math.abs(kx)<.4?0:kx*.8; }
+      L.drawImage(u.hit>=7?this.espr(u,true):spr,Math.round(u.x+kx),u.y); }
     // gruppo
     for(const u of this.P){ if(u.jumping) continue; const b=FC.Chars.battle(u.look,u.cls);
       let pose=u.alive?(u.pose||'stand'):'dead'; if(u.alive && pose==='stand' && this.lowHP(u)) pose='kneel';
       if(u.fleeing){ u.x+=2; }
       if(u.hit>0){ u.hit--; if(u.hit%4<2&&u.alive) continue; }
-      FC.drawBattlePose(L,b[pose]||b.stand,Math.round(u.x)-8,Math.round(u.y)-8+(pose==='dead'?2:0));
+      const kx=u.kx||0; if(kx){ u.kx=Math.abs(kx)<.4?0:kx*.8; }
+      FC.drawBattlePose(L,b[pose]||b.stand,Math.round(u.x+kx)-8,Math.round(u.y)-8+(pose==='dead'?2:0));
       if(u.st.defend&&u.alive){ L.fillStyle='rgba(128,192,255,.5)'; L.fillRect(Math.round(u.x)-4,Math.round(u.y)+4,2,16); }
     }
     if(this.giuvann){ const b=FC.Chars.battle({npc:'giuvann'},'civile'); FC.drawBattlePose(L,b.victory,this.giuvann.x,this.giuvann.y); }
@@ -442,7 +447,8 @@ class Battle{
     if(m.level==='item'){ const L=m.items; const per=6; const start=Math.max(0,Math.min(m.i-2,L.length-per)); const vis=L.slice(start,start+per); const h=vis.length*12+30; const y0=BH-h+4; FC.drawWin(c,LX0,y0,LWd,h);
       vis.forEach((id,i)=>{ Font.draw(c,D.ITEMS[id].name,LX0+24,y0+7+i*12,'w',true,LWd-80); Font.draw(c,'x'+FC.G.items[id],W-40,y0+7+i*12,'w'); }); FC.drawHand(c,LX0+6,y0+7+(m.i-start)*12); Font.draw(c,D.ITEMS[L[m.i]].desc,LX0+12,y0+7+vis.length*12+3,'y',true,LWd-22); }
     if(m.level==='target'){ const T=m.tg; const list=T.multi?T.list:[T.list[T.i]];
-      for(const t of list){ if(!t) continue; if(t.side==='e') FC.drawHand(c,Math.max(0,t.x*2-22),t.cy*2-6); else FC.drawHand(c,t.x*2-24,(t.y+12)*2); }
+      // manina del bersaglio alla stessa scala della scena (2x), così si vede anche sul telefono
+      c.save(); c.scale(2,2); for(const t of list){ if(!t) continue; if(t.side==='e') FC.drawHand(c,Math.max(0,t.x-15),t.cy-5); else FC.drawHand(c,t.x-16,t.y+10); } c.restore();
       const t=T.list[T.i]; if(t&&!T.multi&&t.side==='e'){ const tw=Math.min(W,Math.max(150,Font.width(t.name)+20)); FC.drawWin(c,0,BH-24,tw,24); Font.draw(c,t.name,10,BH-17,'w'); } }
   }
 }

@@ -56,7 +56,7 @@ class Prologue{ constructor(){ this.t=0; } enter(){ FC.Audio.play('title'); }
 // ---------- TITOLO ----------
 class Title{ constructor(){ this.t=0; this.i=0; this.opts=['Inizia l\'avventura','Crediti']; }
   enter(){ if(FC.Audio.current()!=='title') FC.Audio.play('title'); }
-  update(){ this.t++; if(this.t<40) return;
+  update(){ this.t++; if(this.t<40){ if(this.t>8&&(In.hit('a')||In.hit('b'))) this.t=40; return; }
     if(In.nav('down')||In.nav('up')){ this.i=1-this.i; FC.Audio.sfx('move'); }
     if(In.hit('a')){ FC.Audio.sfx('ok'); if(this.i===0) FC.replace(new Identity()); else FC.replace(new Credits(false)); } }
   draw(c){ drawTitleBG(c,this.t); drawSnow(c);
@@ -135,9 +135,16 @@ class Pin{ constructor(p,info){ this.p=p; this.info=info||{}; this.first=!this.i
 }
 // ---------- DOPO IL LOGIN ----------
 class AfterLogin{ constructor(p,r){ this.p=p; this.r=r; this.t=0; this.i=0;
+    // salvataggio: migrato e validato; se la copia su questo dispositivo è più recente (salvata offline) si usa quella
+    if(!r.redeemed&&r.save&&r.save.cls){ let sv=FC.migrateSave(r.save);
+      try{ const loc=FC.migrateSave(JSON.parse(localStorage.getItem('fc_save_'+p.id)||'null')); if(loc&&!loc.newer&&sv&&!sv.newer&&(loc.savedAt||0)>(sv.savedAt||0)+1000){ sv=loc; this.fromLocal=true; } }catch(e){}
+      if(sv&&sv.newer){ this.newer=true; sv=null; }
+      r.save=sv||{}; }
     if(r.redeemed){ this.opts=['Mostra la mia ricompensa','Crediti','Torna al titolo']; this.mode='redeemed'; }
     else if(r.save&&r.save.cls){ this.opts=['Continua la partita','Ricomincia da capo (cancella i dati)','Torna al titolo']; this.mode='save'; }
-    else { this.opts=['Nuova avventura','Torna al titolo']; this.mode='new'; } }
+    else { this.opts=['Nuova avventura','Torna al titolo']; this.mode='new'; }
+    // salvataggio di una versione più nuova del gioco: non si carica né si sovrascrive
+    if(this.newer){ this.opts=['Torna al titolo']; this.mode='save'; FC.notify('Questo salvataggio viene da una versione più nuova: ricarica la pagina.',300); } }
   update(){ this.t++; if(this.busy) return; const n=this.opts.length;
     if(In.nav('down')){ this.i=(this.i+1)%n; FC.Audio.sfx('move'); } if(In.nav('up')){ this.i=(this.i+n-1)%n; FC.Audio.sfx('move'); }
     if(In.hit('a')){ FC.Audio.sfx('ok'); this.choose(this.opts[this.i]); } }
@@ -145,13 +152,17 @@ class AfterLogin{ constructor(p,r){ this.p=p; this.r=r; this.t=0; this.i=0;
     if(o==='Torna al titolo'){ FC.replace(new Title()); return; }
     if(o==='Crediti'){ FC.replace(new Credits(true)); return; }
     if(o==='Mostra la mia ricompensa'){ this.busy=true; try{ const r=await FC.API.reward(FC.session.id,FC.session.pin); this.busy=false; if(r.ok) FC.showReward(r,true); else FC.notify(FC.errMsg(r.error)); }catch(e){ this.busy=false; FC.notify(FC.errMsg(e)); } return; }
-    if(o==='Continua la partita'){ FC.loadSnapshot(this.r.save); await FC.startField(FC.G.map,FC.G.x,FC.G.y,FC.G.dir); return; }
+    if(o==='Continua la partita'){ FC.loadSnapshot(this.r.save); await FC.startField(FC.G.map,FC.G.x,FC.G.y,FC.G.dir); if(this.fromLocal){ FC.notify('Ripresa la partita salvata su questo dispositivo'); FC.saveGame(true); } return; }
     if(o.startsWith('Ricomincia')){ this.busy=true; const r=await FC.choose(['Sì, cancella tutto','No'],{x:100,y:150,cancel:true}); if(r===0){ try{ await FC.API.reset(FC.session.id,FC.session.pin); localStorage.removeItem('fc_save_'+FC.session.id); }catch(e){} this.busy=false; FC.replace(new GayName(this.p)); } else this.busy=false; return; }
     if(o==='Nuova avventura'){ FC.replace(new GayName(this.p)); }
   }
-  draw(c){ drawTitleBG(c,this.t); drawSnow(c); FC.drawWin(c,24,40,208,34); Font.draw(c,'Bentornato, '+this.p.name+'!',34,46,'y');
-    Font.draw(c,this.mode==='redeemed'?'Hai già salvato Casertan. Il tuo tesoro ti aspetta.':this.mode==='save'?'Hai un\'avventura in corso.':'Casertan ha bisogno di te.',34,58,'w');
-    const h=this.opts.length*12+12; FC.drawWin(c,40,96,176,h); this.opts.forEach((o,i)=>Font.draw(c,o,60,102+i*12,'w')); FC.drawHand(c,44,102+this.i*12); } }
+  draw(c){ drawTitleBG(c,this.t); drawSnow(c);
+    // finestre larghe quanto il testo più lungo, centrate (max 248 px)
+    const l1='Bentornato, '+this.p.name+'!', l2=this.mode==='redeemed'?'Hai già salvato Casertan. Il tuo tesoro ti aspetta.':this.mode==='save'?'Hai un\'avventura in corso.':'Casertan ha bisogno di te.';
+    const tw=Math.min(248,Math.max(208,Font.width(l1)+20,Font.width(l2)+20)), tx=128-(tw>>1);
+    FC.drawWin(c,tx,40,tw,34); Font.draw(c,l1,tx+10,46,'y',true,tw-16); Font.draw(c,l2,tx+10,58,'w',true,tw-16);
+    const ow=Math.min(248,Math.max(176,...this.opts.map(o=>Font.width(o)+30))), ox=128-(ow>>1), h=this.opts.length*12+12;
+    FC.drawWin(c,ox,96,ow,h); this.opts.forEach((o,i)=>Font.draw(c,o,ox+20,102+i*12,'w',true,ow-26)); FC.drawHand(c,ox+4,102+this.i*12); } }
 
 // ---------- NOME LEGGENDARIO ----------
 class GayName{ constructor(p){ this.p=p; this.t=0; this.started=false; } enter(){ FC.Audio.play('title'); }

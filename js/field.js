@@ -74,7 +74,8 @@ class Field{
   async fight(foe){
     this.busy=true; FC.Audio.sfx('enc');
     if(foe.pre){ await foe.pre(this); }
-    for(let i=0;i<6;i++){ FC.flash=3; await FC.wait(5); }
+    // due impulsi morbidi (massimo 3 lampi al secondo) e un colpo di scossa: stessa durata di prima
+    FC.addTrauma(.3); for(let i=0;i<2;i++){ FC.flash=7; await FC.wait(15); }
     const r=await FC.battle({enemies:foe.battle,bg:foe.bg||this.map.bg||'town',boss:!!foe.boss,music:foe.music});
     if(r==='win'){ FC.G.killed[this.mapId+':'+foe.key]=true; this.foes=this.foes.filter(f=>f!==foe); if(foe.post) await foe.post(this); }
     FC.Audio.play(typeof this.map.music==='function'?this.map.music():this.map.music);
@@ -246,7 +247,8 @@ class EquipMenu extends SubList{
   update(){ const slots=['w','a'];
     if(this.pick!==null){ const L=this.opts(slots[this.slot]); if(In.nav('down')){ this.pick=(this.pick+1)%L.length; FC.Audio.sfx('move'); } if(In.nav('up')){ this.pick=(this.pick+L.length-1)%L.length; FC.Audio.sfx('move'); }
       if(In.hit('b')){ this.pick=null; FC.Audio.sfx('back'); return; }
-      if(In.hit('a')){ const before=FC.stats(); FC.G.equip[slots[this.slot]]=L[this.pick]; const after=FC.stats(); FC.G.hp=Math.min(after.hp,FC.G.hp+(after.hp-before.hp>0?after.hp-before.hp:0)); FC.G.mp=Math.min(after.mp,FC.G.mp); FC.Audio.sfx('ok'); this.pick=null; } return; }
+      if(In.hit('a')){ const before=FC.stats(); FC.G.equip[slots[this.slot]]=L[this.pick]; const after=FC.stats(); // HP e MP mantengono la stessa proporzione: togliere e rimettere un oggetto non cura più
+        const keep=(v,b,a)=>v<=0?v:Math.max(1,Math.min(a,Math.round(v*a/Math.max(1,b)))); FC.G.hp=keep(FC.G.hp,before.hp,after.hp); FC.G.mp=keep(FC.G.mp,before.mp,after.mp); FC.Audio.sfx('ok'); this.pick=null; } return; }
     if(In.nav('down')||In.nav('up')){ this.slot=1-this.slot; FC.Audio.sfx('move'); }
     if(In.hit('b')){ this.close(); return; } if(In.hit('a')){ this.pick=0; FC.Audio.sfx('ok'); } }
   draw(c){ FC.drawWin(c,16,16,224,192); const G=FC.G; Font.draw(c,'Equipaggiamento',28,24,'y');
@@ -269,13 +271,14 @@ class CompMenu extends SubList{
     FC.drawHand(c,18,44+this.i*40); }
 }
 class OptionsMenu extends SubList{
-  update(){ const n=3; if(In.nav('down')){ this.i=(this.i+1)%n; FC.Audio.sfx('move'); } if(In.nav('up')){ this.i=(this.i+n-1)%n; FC.Audio.sfx('move'); }
+  update(){ const n=5; if(In.nav('down')){ this.i=(this.i+1)%n; FC.Audio.sfx('move'); } if(In.nav('up')){ this.i=(this.i+n-1)%n; FC.Audio.sfx('move'); }
     if(In.hit('b')){ FC.saveSettings(); this.close(); return; }
-    if(In.hit('a')||In.hit('left')||In.hit('right')){ const S=FC.settings; if(this.i===0) S.textSpeed=(S.textSpeed+(In.hit('left')?3:1))%4; if(this.i===1) FC.Audio.setMusic(!S.music); if(this.i===2) FC.Audio.setSfx(!S.sfx); FC.Audio.sfx('ok'); FC.saveSettings(); } }
-  draw(c){ FC.drawWin(c,24,40,208,90); Font.draw(c,'Opzioni',36,46,'y'); const S=FC.settings;
-    const rows=[['Velocità testo',['Lenta','Normale','Veloce','Istantanea'][S.textSpeed]],['Musica',S.music?'Sì':'No'],['Effetti',S.sfx?'Sì':'No']];
-    rows.forEach(([k,v],i)=>{ Font.draw(c,k,52,64+i*14,'w'); Font.draw(c,v,150,64+i*14,'c'); }); FC.drawHand(c,36,64+this.i*14);
-    Font.draw(c,FC.touch?'Comandi: croce, A conferma, B annulla/corri, MENU':'Comandi: frecce, Z/Invio conferma, X annulla/corri, C menu',30,112,'g'); }
+    if(In.hit('a')||In.hit('left')||In.hit('right')){ const S=FC.settings; if(this.i===0) S.textSpeed=(S.textSpeed+(In.hit('left')?3:1))%4; if(this.i===1) FC.Audio.setMusic(!S.music); if(this.i===2) FC.Audio.setSfx(!S.sfx); if(this.i===3){ S.shake=((S.shake??2)+(In.hit('left')?2:1))%3; if(S.shake) FC.addTrauma(.5); } if(this.i===4) S.flash=S.flash===false; FC.Audio.sfx('ok'); FC.saveSettings(); } }
+  draw(c){ FC.drawWin(c,8,40,240,126); Font.draw(c,'Opzioni',20,46,'y'); const S=FC.settings;
+    const rows=[['Velocità testo',['Lenta','Normale','Veloce','Istantanea'][S.textSpeed]],['Musica',S.music?'Sì':'No'],['Effetti',S.sfx?'Sì':'No'],['Scossa schermo',['No','Ridotta','Piena'][S.shake??2]],['Lampi',S.flash===false?'Ridotti':'Normali']];
+    rows.forEach(([k,v],i)=>{ Font.draw(c,k,40,64+i*14,'w'); Font.draw(c,v,160,64+i*14,'c'); }); FC.drawHand(c,22,64+this.i*14);
+    const hl=FC.touch?['Comandi: croce, A conferma,','B annulla/corri, MENU apre il menu']:['Comandi: frecce, Z/Invio conferma,','X annulla/corri, C apre il menu'];
+    hl.forEach((l,i)=>Font.draw(c,l,20,138+i*11,'g',true,220)); }
 }
 FC.PauseMenu=PauseMenu;
 })();

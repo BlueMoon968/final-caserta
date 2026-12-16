@@ -23,7 +23,7 @@ function present(){
   vctx.imageSmoothingEnabled=true; vctx.imageSmoothingQuality='medium'; vctx.drawImage(up,0,0,VW,VH);
 }
 FC.frame=0;
-FC.settings={textSpeed:2, music:true, sfx:true};
+FC.settings={textSpeed:2, music:true, sfx:true, shake:2, flash:true}; // shake: 0 no, 1 ridotta, 2 piena; flash false = lampi ridotti
 try{ Object.assign(FC.settings, JSON.parse(localStorage.getItem('fc_settings')||'{}')); }catch(e){}
 FC.saveSettings=()=>{ try{localStorage.setItem('fc_settings',JSON.stringify(FC.settings));}catch(e){} };
 
@@ -36,7 +36,10 @@ function resize(){
   if(FC.touch){
     land = ww>wh;
     b.classList.toggle('landscape',land); b.classList.toggle('portrait',!land);
-    if(land){ s=Math.min(wh/H, ww/W); } // comandi sovrapposti, semitrasparenti
+    if(land){ // la scena sta tra la croce e i tasti (aree sicure); sugli schermi stretti si accetta una lieve sovrapposizione
+      const full=Math.min(wh/H, ww/W), dp=document.querySelector('#touch .dpad'), bt=document.querySelector('#touch .btns');
+      let avail=ww; if(dp&&bt){ const l=dp.getBoundingClientRect().right, r=bt.getBoundingClientRect().left; if(r>l) avail=2*Math.min(ww/2-l, r-ww/2)-8; }
+      s=Math.min(full, Math.max(full*0.72, avail/W)); }
     else s=Math.min(ww/W, (wh-PAD_H)/H);
     if(s>=3) s=Math.floor(s);
   } else {
@@ -140,15 +143,22 @@ FC.fadeA=0; let fadeT=null;
 FC.fade=(to,frames=20,color='#000')=>new Promise(r=>{ FC.fadeColor=color; fadeT={from:FC.fadeA,to,t:0,n:frames,r}; });
 FC.shake=0;
 FC.flash=0; FC.flashColor='#fff';
+// ---- feedback (game-feel): trauma che decade in tempo reale + hit-stop con un'unica scadenza ----
+FC.trauma=0; FC.stopUntil=0; let lastDraw=0, shakeT=0;
+FC.addTrauma=(a)=>{ FC.trauma=Math.min(1,FC.trauma+Math.max(0,a)); };
+FC.hitStop=(ms)=>{ if(ms>0) FC.stopUntil=Math.max(FC.stopUntil,performance.now()+Math.min(ms,150)); };
+FC.feedback=(tier)=>{ const T={small:[.14,0],medium:[.32,50],large:[.7,110]}[tier]; if(!T) return; FC.addTrauma(T[0]); FC.hitStop(T[1]); };
 
 function update(){
+  // hit-stop: il mondo resta fermo, i tasti premuti restano in memoria e valgono alla ripresa
+  if(FC.stopUntil){ if(performance.now()<FC.stopUntil) return; FC.stopUntil=0; }
+  if(FC.shake>0){ FC.addTrauma(Math.min(1,FC.shake/30)); FC.shake=0; } // vecchie chiamate FC.shake=N
   FC.frame++;
   for(let i=waiters.length-1;i>=0;i--){ if(--waiters[i].t<=0){ const w=waiters.splice(i,1)[0]; w.r(); } }
   if(fadeT){ fadeT.t++; FC.fadeA=fadeT.from+(fadeT.to-fadeT.from)*Math.min(1,fadeT.t/fadeT.n); if(fadeT.t>=fadeT.n){ const r=fadeT.r; fadeT=null; r(); } }
   const top=stack[stack.length-1];
   if(top && top.update) top.update();
   Input.clear();
-  if(FC.shake>0) FC.shake--;
   if(FC.flash>0) FC.flash--;
 }
 let frameWins=[];
@@ -157,14 +167,17 @@ function draw(){
   frameWins.length=0;
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
-  if(FC.shake>0) ctx.translate(((FC.frame*7)%5)-2, ((FC.frame*3)%3)-1);
+  { const now=performance.now(), dt=Math.min(.1,(now-(lastDraw||now))/1000); lastDraw=now;
+    if(FC.trauma>0){ FC.trauma=Math.max(0,FC.trauma-1.5*dt); shakeT+=dt*30;
+      const k=FC.trauma*FC.trauma*[0,.4,1][FC.settings.shake??2];
+      const ox=Math.round(5*k*Math.sin(shakeT*1.7)), oy=Math.round(3*k*Math.sin(shakeT*2.3)); if(ox||oy) ctx.translate(ox,oy); } }
   // disegna dalla prima scena opaca in su
   let start=0; for(let i=stack.length-1;i>=0;i--){ if(stack[i].opaque!==false){ start=i; break; } }
   for(let i=start;i<stack.length;i++){ const s=stack[i]; if(!s.draw) continue;
     if(s.legacy){ if(s.dim){ ctx.fillStyle='rgba(4,6,20,.62)'; ctx.fillRect(-8,-8,W+16,H+16); } ctx.save(); ctx.translate(LX,LY); s.draw(ctx); ctx.restore(); }
     else s.draw(ctx); }
   ctx.setTransform(1,0,0,1,0,0);
-  if(FC.flash>0){ ctx.globalAlpha=Math.min(1,FC.flash/6); ctx.fillStyle=FC.flashColor; ctx.fillRect(0,0,W,H); ctx.globalAlpha=1; }
+  if(FC.flash>0){ ctx.globalAlpha=Math.min(FC.settings.flash===false?.22:1,FC.flash/6); ctx.fillStyle=FC.flashColor; ctx.fillRect(0,0,W,H); ctx.globalAlpha=1; }
   if(FC.fadeA>0){ ctx.globalAlpha=FC.fadeA; ctx.fillStyle=FC.fadeColor||'#000'; ctx.fillRect(0,0,W,H); ctx.globalAlpha=1; }
   if(FC.toast){ const t=FC.toast; t.t--; if(t.t<=0) FC.toast=null; else { const w=FC.Font.width(t.s)+12; FC.drawWin(ctx,(W-w)>>1,4,w,18); FC.Font.draw(ctx,t.s,((W-w)>>1)+6,8,'w'); } }
 }

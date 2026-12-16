@@ -160,7 +160,7 @@ Limiti noti: la posa "in ginocchio" dei compagni è ricavata dalla posa accovacc
 - **Battaglia:** scena a 240x135 mostrata a 2x (eroi, mostri, sfondo ed effetti con la stessa densità di pixel), interfaccia a piena risoluzione. Gli sfondi sono pixel art composta con i tile OpenRTP (`js/wide.js`); i mostri sono rigenerati dagli originali in alta risoluzione alla misura della scena (`assets/bm/`).
 - **Mappe:** città e bosco a 1x per la visione d'insieme, interni (mappe fino a 16 caselle di larghezza) a 2x.
 - **Menu e schermate a finestre:** composti per 256x224 e centrati sullo schermo largo, con lo sfondo della Reggia o la mappa oscurata dietro (`legacy` nelle scene).
-- **Telefono:** in orizzontale lo schermo occupa tutta la larghezza e i comandi sono sovrapposti e semitrasparenti; in verticale un avviso suggerisce di ruotare il telefono.
+- **Telefono:** in orizzontale la scena si ridimensiona per stare tra la croce e i tasti, così nessun comando copre i personaggi (sui telefoni più stretti resta una lieve sovrapposizione semitrasparente); in verticale un avviso suggerisce di ruotare il telefono.
 
 ## Rifinitura (regole di Claude Code Game Studios e skill pxl)
 
@@ -169,5 +169,14 @@ Limiti noti: la posa "in ginocchio" dei compagni è ricavata dalla posa accovacc
 - **Oggetti moderni disegnati con pxl:** lampione, abete con luci, bancarella, luminarie, cono, transenna, cassonetto, buca, insegna, asfalto, strisce blu, strisce pedonali e cordolo sono ridisegnati in pxl, con luce da in alto a sinistra, rampe con ombre fredde e luci calde e contorno selettivo. Il sorgente è `assets/px/caserta.px.js`; per ricompilarlo serve `node <pxl>/bin/pxl.js build caserta.px.js`, poi si copia `out/pxprops.png/.json` in `assets/px/`. Tutto supera il `pxl lint`, salvo pochi dettagli voluti.
 - **Mostri puliti con il lint di pxl:** palette ridotta (18 colori per i nemici comuni, 28 per i boss) e pixel orfani a basso contrasto fusi nel colore vicino. Esempi: golem da 517 a 81 orfani, leoni da 442 a 28.
 - **Fogli da battaglia ripuliti:** i campioni incompleti avevano scarabocchi rossi sopra le pose mancanti; ora sono rimossi e quelle pose ripiegano sull'attesa.
+
+## Collaudo con le skill di sviluppo giochi
+
+- **Playtest con input veri** (`web-game-playtest`): dal titolo al PIN, in città, nella prima battaglia fino alla vittoria e nel menu, su computer (1024x600) e telefono in verticale e in orizzontale (667, 844 e 932 px), solo con tasti e tocchi reali. Ha trovato: tasti persi durante la dissolvenza del titolo (ora la saltano), "Ricomincia da capo (cancella i dati)" fuori dalla finestra, tasto B sopra Auroria in orizzontale, manina del bersaglio troppo piccola. Tutto corretto.
+- **Impatto dei colpi** (`game-feel`): scossa basata su un "trauma" che decade in tempo reale al posto del tremolio a scatti, breve fermo immagine (hit-stop) sui colpi forti con i tasti conservati per la ripresa, sagoma bianca e rinculo del bersaglio. Tre livelli: colpo normale, colpo pesante o finale, critico o colpo di grazia al boss.
+- **Accessibilità:** in Opzioni ci sono "Scossa schermo" (No, Ridotta, Piena) e "Lampi" (Normali, Ridotti). L'inizio scontro non fa più 6 lampi in mezzo secondo ma due impulsi morbidi, entro il limite WCAG di 3 lampi al secondo.
+- **Audio** (`audio-design`): bus dedicato per abbassare la musica sotto jingle e impatti forti senza toccare il volume scelto, piccole variazioni di intonazione e volume sui colpi ripetuti, un solo suono se due colpi arrivano nello stesso istante.
+- **Salvataggi** (`save-systems`): ogni salvataggio porta versione e data; al caricamento viene migrato e validato (campi mancanti, mappe o compagni inesistenti, numeri impossibili). Un salvataggio di una versione più nuova non viene caricato né sovrascritto. Se la copia sul dispositivo è più recente di quella online (per esempio dopo un salvataggio offline), si riprende quella e la si rimanda al server. Schema e funzioni di Supabase sono invariati.
+- **Numeri da RPG** (`rpg`): togliere e rimettere un equipaggiamento riporta le statistiche esattamente come prima. Cambiare equipaggiamento ora mantiene la proporzione di HP e MP, quindi non si può più curare togliendo e rimettendo la Ricevuta. La tabella dei colpi per abbattere i nemici rientra negli obiettivi, quindi il bilanciamento non è cambiato.
 
 Buon Natale!

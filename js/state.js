@@ -67,7 +67,27 @@ FC.recruit=(id)=>{ if(G.party.length>=2) return false; G.party.push(id); const a
 FC.dismiss=(id)=>{ G.party=G.party.filter(x=>x!==id); };
 
 // ---------------- SALVATAGGIO ----------------
-FC.snapshot=()=>JSON.parse(JSON.stringify(G));
+FC.SAVE_V=1; // versione del formato di salvataggio: alzarla solo con una migrazione in MIGRATE
+FC.snapshot=()=>{ const d=JSON.parse(JSON.stringify(G)); d.v=FC.SAVE_V; d.savedAt=Date.now(); return d; };
+// migrazioni passo per passo (v -> v+1); da conservare per sempre
+const MIGRATE={};
+// caricamento difensivo: rifiuta formati più recenti, aggiunge i campi mancanti, corregge valori impossibili
+FC.migrateSave=(data)=>{
+  if(!data||typeof data!=='object'||!data.cls) return null;
+  const d=JSON.parse(JSON.stringify(data)); let v=+d.v||1;
+  if(v>FC.SAVE_V) return {newer:true};
+  while(v<FC.SAVE_V){ if(MIGRATE[v]) MIGRATE[v](d); v++; } d.v=v;
+  const def={lvl:1,xp:0,gil:0,items:{},equip:{w:null,a:null},owned:[],flags:{},party:[],comp:{},candidates:[],killed:{},map:'casa',x:4,y:4,dir:'down',time:0,chapter:1,look:{}};
+  for(const k in def) if(d[k]==null||typeof d[k]!==typeof def[k]&&!(def[k]===null)) d[k]=JSON.parse(JSON.stringify(def[k]));
+  if(!D.CLASSES[d.cls]) return null;
+  for(const k of ['lvl','xp','gil','x','y','time','chapter']) if(!Number.isFinite(+d[k])) d[k]=def[k]; else d[k]=+d[k];
+  d.lvl=Math.max(1,Math.min(D.XP.length,Math.round(d.lvl))); d.gil=Math.max(0,Math.round(d.gil));
+  if(FC.MAPS&&!FC.MAPS[d.map]){ d.map='casa'; d.x=4; d.y=4; d.dir='down'; }
+  if(!['up','down','left','right'].includes(d.dir)) d.dir='down';
+  d.party=d.party.filter(id=>D.COMPANIONS[id]).slice(0,2); for(const id of d.party) if(!d.comp[id]){ const l0=G.lvl; G.lvl=d.lvl; const a=FC.compStats(id); G.lvl=l0; d.comp[id]={hp:a.hp,mp:a.mp}; }
+  if(!Number.isFinite(+d.hp)||!Number.isFinite(+d.mp)){ const st=FC.stats(d); d.hp=st.hp; d.mp=st.mp; }
+  return d;
+};
 FC.saving=false;
 FC.saveGame=async(quiet)=>{
   const data=FC.snapshot();

@@ -1,7 +1,8 @@
 // Final Caserta - sintetizzatore e colonna sonora originale (WebAudio)
 (function(){
 const FC=window.FC;
-let ac=null, master, musicBus, sfxBus, verb, pulse25, pulse12;
+let ac=null, master, musicBus, duckBus, sfxBus, verb, pulse25, pulse12;
+let PV=1, VV=1; // variazione di intonazione e volume dell'effetto in corso
 const NOTE={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
 function midi(n){ const m=n.match(/^([A-G][#b]?)(-?\d)$/); if(!m) return null; return 12*(+m[2]+1)+NOTE[m[1]]; }
 function hz(m){ return 440*Math.pow(2,(m-69)/12); }
@@ -17,7 +18,9 @@ const Audio={
     try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
     master=ac.createGain(); master.gain.value=0.55; master.connect(ac.destination);
     const comp=ac.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4; comp.connect(master);
-    musicBus=ac.createGain(); musicBus.gain.value=FC.settings.music?0.5:0; musicBus.connect(comp);
+    // Musica -> Abbassamento (ducking, bus separato così il cursore Musica non viene toccato) -> compressore
+    duckBus=ac.createGain(); duckBus.connect(comp);
+    musicBus=ac.createGain(); musicBus.gain.value=FC.settings.music?0.5:0; musicBus.connect(duckBus);
     sfxBus=ac.createGain(); sfxBus.gain.value=FC.settings.sfx?0.6:0; sfxBus.connect(comp);
     verb=ac.createConvolver(); verb.buffer=impulse(2.2,3); const vg=ac.createGain(); vg.gain.value=0.28; verb.connect(vg); vg.connect(comp);
     pulse25=pulseWave(.25); pulse12=pulseWave(.125);
@@ -51,7 +54,7 @@ function noise(t,dur,vol,hp,bus,lp){
   const len=Math.max(1,Math.floor(ac.sampleRate*dur)); const b=ac.createBuffer(1,len,ac.sampleRate); const d=b.getChannelData(0);
   for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
   const s=ac.createBufferSource(); s.buffer=b; const f=ac.createBiquadFilter(); f.type='highpass'; f.frequency.value=hp;
-  const g=ac.createGain(); g.gain.value=vol; s.connect(f);
+  const g=ac.createGain(); g.gain.value=vol*VV; f.frequency.value=hp*PV; s.connect(f);
   if(lp){ const l=ac.createBiquadFilter(); l.type='lowpass'; l.frequency.value=lp; f.connect(l); l.connect(g);} else f.connect(g);
   g.connect(bus); s.start(t);
 }
@@ -210,10 +213,20 @@ function sched(){
 
 // ------------- effetti -------------
 function blip(type,f1,f2,dur,vol){ const t=ac.currentTime; const o=ac.createOscillator(); const g=ac.createGain();
-  if(type==='p25') o.setPeriodicWave(pulse25); else o.type=type; o.frequency.setValueAtTime(f1,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
-  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur); o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t+dur+0.02); }
+  if(type==='p25') o.setPeriodicWave(pulse25); else o.type=type; f1*=PV; if(f2) f2*=PV; o.frequency.setValueAtTime(f1,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(vol*VV,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur); o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t+dur+0.02); }
+// abbassa la musica per un attimo sotto i jingle e gli impatti forti (attacco rapido, rilascio morbido: niente "pompaggio")
+function duck(db,hold){ if(!duckBus) return; const t=ac.currentTime, g=duckBus.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value,t);
+  g.linearRampToValueAtTime(Math.pow(10,db/20),t+0.03); g.setTargetAtTime(1,t+hold,0.15); }
+Audio.duck=duck;
+const VARY={hit:1,slash:1,crit:1,miss:1,move:.4,tick:.4,coin:.5,door:1}, DUCK={level:[-9,.6],chest:[-8,.45],save:[-6,.5],boom:[-6,.5],crit:[-4,.2],enc:[-6,.3]}, lastAt={};
 Audio.sfx=(n)=>{
   if(!ac) return; const t=ac.currentTime;
+  // stesso effetto due volte nello stesso istante (es. due colpi insieme): suona una volta sola
+  if(lastAt[n]!=null && t-lastAt[n]<0.035) return; lastAt[n]=t;
+  // variazione: fino a ±1 semitono e ±2 dB sugli effetti ripetuti, così i colpi non suonano tutti uguali
+  const v=VARY[n]||0; PV=v?Math.pow(2,(Math.random()*2-1)*v/12):1; VV=v?Math.pow(10,(Math.random()*2-1)*2*v/20):1;
+  if(DUCK[n]&&FC.settings.music) duck(DUCK[n][0],DUCK[n][1]);
   switch(n){
     case 'move': blip('p25',1200,0,0.03,0.12); break;
     case 'tick': blip('p25',900,0,0.025,0.08); break;
@@ -240,5 +253,6 @@ Audio.sfx=(n)=>{
     case 'enc': for(let i=0;i<8;i++) setTimeout(()=>blip('p25',300+i*150,0,0.04,0.1),i*30); break;
     case 'save': [784,988,1175,1568].forEach((f,i)=>setTimeout(()=>blip('sine',f,0,0.25,0.1),i*110)); break;
   }
+  PV=1; VV=1;
 };
 })();
