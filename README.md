@@ -190,4 +190,9 @@ Limiti noti: la posa "in ginocchio" dei compagni è ricavata dalla posa accovacc
 - **Battaglie:** fondali in prospettiva calcolata (città, varco ZTL con le strisce blu, bosco della Flora, saloni della Reggia, sala del trono) al posto dei pavimenti visti dall'alto.
 - **Interni:** casa e taverna arredate con librerie, orologio a pendolo, tappeti, quadri, cibo sui tavoli, pianoforte.
 
+## Premi
+
+- Le 11 chiavi Steam sono nel database (tabella `finalcaserta`), distribuite a caso negli 11 forzieri. Non sono in questo repository; titolo e chiave arrivano solo a chi riscatta il forziere.
+- Dopo l'animazione del forziere si apre da solo un riquadro con la copertina del gioco (`assets/games/`), il titolo, il codice, il pulsante **Attiva su Steam** (apre la pagina di attivazione di Steam con il codice già inserito) e **Copia**.
+
 Buon Natale!

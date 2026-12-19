@@ -42,6 +42,12 @@ const Treasure={
 FC.Treasure=Treasure;
 
 // ---------- schermata premio ----------
+// copertine dei giochi in palio (nessun codice qui: titolo e chiave arrivano dal server solo dopo il riscatto)
+const COVERS={'Life is Strange: Double Exposure':'life-is-strange-double-exposure','Legacy of Kain: Defiance':'legacy-of-kain-defiance','Neon White':'neon-white',
+ 'Teenage Mutant Ninja Turtles: Splintered Fate':'tmnt-splintered-fate','RoboCop: Rogue City':'robocop-rogue-city','Lil Gator Game':'lil-gator-game',
+ 'The Spirit and the Mouse':'the-spirit-and-the-mouse','Metal Slug Tactics':'metal-slug-tactics','Stray Gods: The Roleplaying Musical':'stray-gods',
+ 'Lost Ruins':'lost-ruins','Behind the Frame: The Finest Scenery':'behind-the-frame'};
+FC.coverFor=t=>COVERS[t]?'assets/games/'+COVERS[t]+'.jpg':null;
 class Reward{
   constructor(res,view){ this.res=res; this.view=view; this.t=0; this.i=0; this.opts=view?['Copia il codice','Torna al titolo']:['Copia il codice','Continua']; this.copied=false; }
   enter(){ FC.Audio.play('treasure'); }
@@ -52,6 +58,8 @@ class Reward{
   showBox(k){ const box=document.getElementById('reward'); if(!box){ window.prompt('Copia il tuo codice Steam:',k); return; }
     FC.releaseAll&&FC.releaseAll(); this.boxOpen=true;
     box.querySelector('.title').textContent=this.res.game_title||'Il tuo codice Steam';
+    const cov=box.querySelector('.cover'), src=FC.coverFor(this.res.game_title); if(cov){ if(src){ cov.src=src; cov.alt=this.res.game_title; cov.hidden=false; } else cov.hidden=true; }
+    const st=box.querySelector('.steam'); if(st){ if(k&&/^[A-Z0-9]{5}(-[A-Z0-9]{5}){2,4}$/.test(k)){ st.href='https://store.steampowered.com/account/registerkey?key='+encodeURIComponent(k); st.hidden=false; } else st.hidden=true; }
     const inp=box.querySelector('.code'); inp.value=k; box.hidden=false;
     const close=()=>{ box.hidden=true; this.boxOpen=false; FC.releaseAll&&FC.releaseAll(); };
     box.querySelector('.close').onclick=close;
@@ -61,7 +69,7 @@ class Reward{
       else box.querySelector('.hint').textContent='Copia automatica non riuscita: tieni premuto il codice e scegli Copia.'; };
     setTimeout(()=>{ try{ inp.focus({preventScroll:true}); inp.select(); }catch(_){} },50); }
   exit(){ const box=document.getElementById('reward'); if(box) box.hidden=true; }
-  update(){ this.t++; if(this.boxOpen) return; if(In.nav('down')||In.nav('up')){ this.i=1-this.i; FC.Audio.sfx('move'); }
+  update(){ this.t++; if(!this.autoShown&&this.t>75){ this.autoShown=true; this.showBox(this.res.steam_key||''); } if(this.boxOpen) return; if(In.nav('down')||In.nav('up')){ this.i=1-this.i; FC.Audio.sfx('move'); }
     if(In.hit('a')){ FC.Audio.sfx('ok'); if(this.i===0) this.copy(); else this.next(); } }
   async next(){ if(this.view){ FC.replace(new FC.Title()); return; }
     await FC.fade(1,20); FC.pop(this); FC.replace(new Epilogue()); await FC.fade(0,20); }
