@@ -57,7 +57,7 @@ class Reward{
     this.showBox(k); }
   showBox(k){ const box=document.getElementById('reward'); if(!box){ window.prompt('Copia il tuo codice Steam:',k); return; }
     FC.releaseAll&&FC.releaseAll(); this.boxOpen=true;
-    box.querySelector('.title').textContent=this.res.game_title||'Il tuo codice Steam';
+    box.querySelector('.title').textContent=(this.res.test?'[PROVA] ':'')+(this.res.game_title||'Il tuo codice Steam');
     const cov=box.querySelector('.cover'), src=FC.coverFor(this.res.game_title); if(cov){ if(src){ cov.src=src; cov.alt=this.res.game_title; cov.hidden=false; } else cov.hidden=true; }
     const st=box.querySelector('.steam'); if(st){ if(k&&/^[A-Z0-9]{5}(-[A-Z0-9]{5}){2,4}$/.test(k)){ st.href='https://store.steampowered.com/account/registerkey?key='+encodeURIComponent(k); st.hidden=false; } else st.hidden=true; }
     const inp=box.querySelector('.code'); inp.value=k; box.hidden=false;
@@ -84,7 +84,7 @@ class Reward{
     const gt=this.res.game_title||'Gioco misterioso'; Font.drawC(c,gt,128,90,'w');
     const code=this.res.steam_key||'XXXXX-XXXXX-XXXXX'; c.fillStyle='#20180880'; c.fillRect(28,102,200,16); Font.drawC(c,code,128,105,'y');
     const l1='Su Steam: Aggiungi un gioco >'; const l2='Attiva un prodotto su Steam'; Font.drawC(c,l1,128,122,'w'); Font.drawC(c,l2,128,133,'w');
-    FC.drawWin(c,16,152,224,36); Font.wrap('Buon Natale da Luca! Col tuo PIN puoi rivedere il codice.',206).forEach((l,i)=>Font.draw(c,l,24,158+i*11,'w'));
+    FC.drawWin(c,16,152,224,36); Font.wrap(this.res.test?'Account di prova: nessuna chiave è stata usata. Puoi rigiocare quando vuoi.':'Buon Natale da Luca! Col tuo PIN puoi rivedere il codice.',206).forEach((l,i)=>Font.draw(c,l,24,158+i*11,'w'));
     this.opts.forEach((o,i)=>Font.draw(c,o,96,192+i*12,'w')); FC.drawHand(c,82,192+this.i*12);
   }
 }
