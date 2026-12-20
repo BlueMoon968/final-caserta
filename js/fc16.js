@@ -28,8 +28,8 @@ const PROPS=['bigTreeOff','bigTreeOn','monument','crystal','crystalP','fountain'
 
 // ---------- personaggi ----------
 // eroe di ogni amico: foglio heroNN generato dalla sua foto
-F16.HERO={alessandro:'hero01',andrii:'hero02',emanuele:'hero03',giovanni:'hero04',giuseppe:'hero05',ivan:'hero06',
-  matteo:'hero07',mauroloner:'hero08',pasquale:'hero09',raffaele:'hero10',raff:'hero11',luca:'luca'};
+F16.HERO={andrii:'hero01',alessandro:'hero02',giuseppe:'hero03',matteo:'hero04',pasquale:'hero05',raffaele:'hero06',
+  mauroloner:'hero07',giovanni:'hero08',emanuele:'hero09',ivan:'hero10',raff:'hero11',luca:'luca'};
 const HEROES=['hero01','hero02','hero03','hero04','hero05','hero06','hero07','hero08','hero09','hero10','hero11','luca'];
 const COMPS=['marko','auroria','servillo','peppe','kaos','tatanka','nandor','enzinus'];
 const NPCS=['anziano','babbo','bardo','custode','dama','donmario','funzionario','giovane1','giovane2','giuvann','guardiano','mago','marcyrival',

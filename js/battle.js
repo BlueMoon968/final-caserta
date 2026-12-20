@@ -76,7 +76,7 @@ class Battle{
   espr(u,white){ const B=FC.BM; if(B&&B.img[u.spr]) return white?B.white(u.spr):B.img[u.spr]; return white?FC.Monsters.white(u.spr):FC.Monsters.get(u.spr); }
   layout(){
     // piedi in coordinate della scena 240x135 (terreno da y=46, interfaccia da y=97)
-    const feet=this.P.length===1?[[198,76]]:this.P.length===2?[[194,64],[212,92]]:[[194,73],[212,51],[214,95]];
+    const feet=this.P.length===1?[[198,76]]:this.P.length===2?[[194,64],[212,92]]:[[190,74],[212,52],[216,96]];
     this.P.forEach((u,i)=>{ const f=feet[i]; u.hx=f[0]-7; u.hy=f[1]-22; u.x=u.hx; u.y=u.hy; u.pose='stand'; });
     const sprs=this.E.map(u=>this.espr(u));
     const n=this.E.length, boss=this.E.some(u=>u.boss);
@@ -370,7 +370,7 @@ class Battle{
       const kx=u.kx||0; if(kx){ u.kx=Math.abs(kx)<.4?0:kx*.8; }
       L.drawImage(u.hit>=7?this.espr(u,true):spr,Math.round(u.x+kx),u.y); }
     // gruppo
-    for(const u of this.P){ if(u.jumping) continue; const b=FC.Chars.battle(u.look,u.cls);
+    for(const u of this.P.slice().sort((p,q)=>p.y-q.y)){ if(u.jumping) continue; const b=FC.Chars.battle(u.look,u.cls); // chi sta più in basso copre chi sta dietro
       let pose=u.alive?(u.pose||'stand'):'dead'; if(u.alive && pose==='stand' && this.lowHP(u)) pose='kneel';
       if(u.fleeing){ u.x+=2; }
       if(u.hit>0){ u.hit--; if(u.hit%4<2&&u.alive) continue; }
