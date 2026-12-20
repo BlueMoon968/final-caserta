@@ -1,0 +1,4 @@
+WALK = Create a character walking sprite sheet in authentic 16-bit SNES Final Fantasy IV (1991) field-sprite style, using the first image ONLY as the layout template: a grid of 3 columns x 4 rows of equal square cells. Row 1 = walking facing down (toward viewer), row 2 = facing left, row 3 = facing right, row 4 = facing up (back view). In each row: column 1 = left foot forward, column 2 = standing neutral, column 3 = right foot forward. Same character in all 12 cells, identical size, centered in each cell, feet on the same baseline near the bottom of the cell.
+CHARACTER: {char}
+PIXEL RULES: each cell is a 32x32 pixel sprite scaled up, so draw with very chunky square pixels, character about 26 pixels tall, 1-pixel dark outline, limited 16-color palette, flat shading with one highlight and one shadow tone, no anti-aliasing, no gradients.
+Pure flat white background, no grid lines, no text, no labels, no extra characters.

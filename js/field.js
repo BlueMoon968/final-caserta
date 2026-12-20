@@ -15,7 +15,7 @@ class Field{
     this.solid=[]; for(let yy=0;yy<this.h;yy++){ this.solid[yy]=[]; for(let xx=0;xx<this.w;xx++){ const ch=this.grid[yy][xx]||' '; const L=(M.legend||{})[ch]||FC.LEGEND[ch]; this.solid[yy][xx]=!L||!!L.s; } }
     this.baked=FC.RTP&&FC.RTP.ready?FC.RTP.bake(this):null; this.lights=null; this.lightsReady=false;
     this.props=(M.props||[]).filter(p=>!p.cond||p.cond());
-    for(const p of this.props){ if(p.solid) for(const [dx,dy] of p.solid){ const xx=p.x+dx, yy=p.y+dy; if(this.solid[yy]) this.solid[yy][xx]=true; } }
+    for(const p of this.props){ if(p.solid) for(const [xx,yy] of p.solid){ if(this.solid[yy]&&xx>=0&&xx<this.w) this.solid[yy][xx]=true; } } // caselle assolute
     for(const o of (M.open||[])){ if(!o.cond||o.cond()) this.solid[o.y][o.x]=false; }
     this.npcs=(M.npcs||[]).filter(n=>!n.cond||n.cond()).map(n=>Object.assign({},n,{look:n.look&&!n.look.comp&&!n.look.npc&&!n.look.spr?Object.assign({npc:n.id},n.look):n.look,fx:n.x*TS,fy:n.y*TS,dir:n.dir||'down',mv:0,tw:FC.rnd(60,200),ox:n.x,oy:n.y}));
     this.foes=(M.foes||[]).filter(f=>!FC.G.killed[id+':'+f.key]&&(!f.cond||f.cond())).map(f=>Object.assign({},f,{fx:f.x*TS,fy:f.y*TS}));

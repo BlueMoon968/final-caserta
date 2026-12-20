@@ -36,7 +36,9 @@ js/battle.js        battaglia ATB (scena 240x135 a 2x)
 js/treasure.js      stanza dei forzieri, premio (copertine in assets/games/), epilogo
 js/wide.js          titolo e fondali di battaglia disegnati in codice
 js/rtp.js, rtp_defs.js   tile OpenRTP, oggetti, luci
-js/memoria.js       sprite Memoria (campo e battaglia)
+js/memoria.js       sprite Memoria (campo e battaglia), riserva
+js/fc16.js          grafica 16 bit SNES: mappe dipinte (assets/fc16/maps), oggetti, eroi/compagni/PNG, fondali, mostri piccoli; KEEP = oggetti restati sprite, FIX = correzioni di collisione
+tools/pixel/        script Python per portare le immagini generate a vera pixel art (vedi assets/fc16/MANIFEST.md)
 js/audio.js         audio WebAudio sintetizzato, bus, ducking, voci
 assets/             tile, personaggi, mostri, effetti, copertine dei giochi
 ```
@@ -56,6 +58,8 @@ Scene "legacy" (`legacy=true`) sono composte a 256x224 e centrate. Ordine di car
 
 ## Eroi fissi (D.HEROES)
 
+Con la grafica 16 bit l'eroe di ogni amico è `F16.HERO` in `js/fc16.js` (foglio `assets/fc16/chars/heroNN_*.png` generato dalla sua foto); quelli sotto restano come riserva.
+
 giuseppe Actor1:0 · emanuele Actor1:0 capelli neri · alessandro Actor1:4 · andrii Actor1:4 biondo · ivan Evil1:6 · mauroloner Actor1:5 · giovanni Actor1:7 · pasquale Actor1:2 · raff People1:0 · matteo People1:1 · raffaele Actor3:7 · luca Actor1:5. Niente ricolorazioni automatiche oltre a queste due varianti verificate.
 
 ## Pubblicazione
@@ -64,4 +68,4 @@ Commit su `main` e push: GitHub Pages pubblica da solo. Messaggi di commit in it
 
 ## Crediti
 
-OpenRTP (CC0), Memoria di SeraphCircle, SC Pixel Animation, font FF4. Lore: Lore Bible di Luca (Christmas Edition).
+Grafica 16 bit generata con GPT Image (assets/fc16/MANIFEST.md), OpenRTP (CC0), Memoria di SeraphCircle, SC Pixel Animation, font FF4. Lore: Lore Bible di Luca (Christmas Edition).

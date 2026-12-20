@@ -190,6 +190,14 @@ Limiti noti: la posa "in ginocchio" dei compagni è ricavata dalla posa accovacc
 - **Battaglie:** fondali in prospettiva calcolata (città, varco ZTL con le strisce blu, bosco della Flora, saloni della Reggia, sala del trono) al posto dei pavimenti visti dall'alto.
 - **Interni:** casa e taverna arredate con librerie, orologio a pendolo, tappeti, quadri, cibo sui tavoli, pianoforte.
 
+## Grafica 16 bit in stile SNES
+
+- **Mappe dipinte:** ogni mappa è un'unica immagine in stile Final Fantasy IV (terreno, edifici, arredi), generata con GPT Image partendo dal layout della mappa vera, così strade, porte e muri restano dove il gioco se li aspetta. Le mappe grandi (Casertan, Flora, Cannocchiale) sono fatte a pezzi sovrapposti e cucite senza giunture visibili.
+- **Livelli:** restano sprite a parte solo gli oggetti che cambiano (albero di Piazza Dante spento/acceso, luminarie, transenna della ZTL, cristalli, stella, porte) e quelli dietro cui si passa (alberi, lampioni, statua, monumento), ordinati per profondità con i personaggi.
+- **Collisioni:** quelle del motore (tile e oggetti) controllate casella per casella sopra i disegni. Corretto un vecchio errore per cui le collisioni degli oggetti finivano al doppio delle coordinate: alberi, tavoli e bancarelle ora bloccano davvero e spariscono i muri invisibili.
+- **Personaggi:** gli eroi degli 11 amici sono disegnati dalle loro foto, con camminata in 4 direzioni e 12 pose di battaglia; nuovi anche compagni, PNG, mostri, boss, fondali di battaglia e titolo.
+- La luce notturna è più leggera perché le mappe sono già dipinte di notte. Se un file non si carica, il gioco torna alla grafica di prima. Provenienza e procedimento: `assets/fc16/MANIFEST.md`, script in `tools/pixel/`.
+
 ## Premi
 
 - Le 11 chiavi Steam sono nel database (tabella `finalcaserta`), distribuite a caso negli 11 forzieri. Non sono in questo repository; titolo e chiave arrivano solo a chi riscatta il forziere.
