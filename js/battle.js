@@ -353,6 +353,26 @@ class Battle{
   }
   async finish(r){ if(r==='flee') this.syncBack(); await FC.fade(1,18); FC.pop(this); await FC.fade(0,14); this.res(r); }
   // ---------- disegno ----------
+  // barra della vita dei boss, in alto al centro: la parte appena persa resta chiara e scende piano
+  drawBossBars(c){
+    if(this.state==='intro'&&this.t<30) return;
+    const bosses=this.E.filter(u=>u.boss&&(u.alive||u.dying)); if(!bosses.length) return;
+    const bw=200, x=(W-bw)>>1; let y=this.msg?30:6;
+    for(const u of bosses){
+      const k=Math.max(0,u.hp)/u.maxhp; if(u.trail===undefined) u.trail=k;
+      if(u.trail>k) u.trail=Math.max(k,u.trail-.004); else u.trail=k;
+      FC.drawWin(c,x,y,bw,26);
+      Font.draw(c,u.name,x+8,y+4,'y');
+      const pct=Math.ceil(k*100)+'%'; Font.draw(c,pct,x+bw-8-Font.width(pct),y+4,'w');
+      const bx=x+8, by=y+16, bl=bw-16;
+      c.fillStyle='#0a0814'; c.fillRect(bx-1,by-1,bl+2,6);
+      c.fillStyle='#3a1020'; c.fillRect(bx,by,bl,4);
+      c.fillStyle='#f4e6b0'; c.fillRect(bx,by,Math.round(bl*u.trail),4);
+      const low=k<.25, blink=low&&(this.t>>3)%2;
+      c.fillStyle=low?(blink?'#ff5a4a':'#d82a2a'):k<.5?'#e87a20':'#d83040'; c.fillRect(bx,by,Math.round(bl*k),4);
+      c.fillStyle='rgba(255,255,255,.35)'; c.fillRect(bx,by,Math.round(bl*k),1);
+      y+=28; }
+  }
   draw(c){
     if(!this.lcv){ this.lcv=document.createElement('canvas'); this.lcv.width=LW; this.lcv.height=LH; this.lx=this.lcv.getContext('2d'); this.lx.imageSmoothingEnabled=false;
       this.wbg=FC.Wide&&FC.Wide.battle(this.o.bg||'town'); }
@@ -393,6 +413,7 @@ class Battle{
     c.restore();
     // nome dell'azione
     if(this.msg){ const w=Math.min(W-16,Font.width(Font.strip(this.msg))+24); FC.drawWin(c,(W-w)>>1,6,w,20); Font.draw(c,this.msg,((W-w)>>1)+12,11,'w'); }
+    this.drawBossBars(c);
     this.drawPanel(c);
     if(this.menu) this.drawMenu(c);
     if(this.tally) this.drawTally(c);

@@ -54,8 +54,10 @@ FC.stats=(g=G)=>{
     for(const k of ['atk','def','mag','spd','mdef','hp','mp']) if(e[k]) s[k]+=e[k]; if(e.crit) s.crit+=e.crit; if(e.res) s.res=s.res.concat(e.res); }
   return s;
 };
-FC.compStats=(id)=>{ const c=D.COMPANIONS[id]; const L=G.lvl-1; const b=c.s;
-  return {hp:Math.round(b.hp*(1+.09*L)),mp:Math.round(b.mp*(1+.05*L)),atk:Math.round(b.atk*(1+.07*L)),def:Math.round(b.def*(1+.07*L)),mag:Math.round(b.mag*(1+.07*L)),spd:b.spd,mdef:Math.round(b.def*.5+b.mag*.45),crit:.05,res:[]}; };
+// compagni: base +15% e crescita un po' più rapida; la difesa magica ora cresce col livello
+FC.compStats=(id)=>{ const c=D.COMPANIONS[id]; const L=G.lvl-1; const b=c.s; const B=1.15;
+  const s={hp:Math.round(b.hp*B*(1+.10*L)),mp:Math.round(b.mp*(1+.06*L)),atk:Math.round(b.atk*B*(1+.08*L)),def:Math.round(b.def*B*(1+.075*L)),mag:Math.round(b.mag*B*(1+.08*L)),spd:b.spd+1+Math.floor(L/4),crit:.08,res:[]};
+  s.mdef=Math.round(s.def*.5+s.mag*.45); return s; };
 FC.className=(g=G)=>{ const n=D.CLASSES[g.cls].name; return g.gay?n+' Gay':n; };
 FC.look=()=>{ const l=Object.assign({},G.look); const a=G.equip.a&&D.EQUIP[G.equip.a]; if(a&&a.cosmetic) l.acc=a.cosmetic; return l; };
 FC.addItem=(id,n=1)=>{ G.items[id]=(G.items[id]||0)+n; if(G.items[id]<=0) delete G.items[id]; };
