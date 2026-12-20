@@ -47,13 +47,14 @@ class Field{
     this.dir=d; const [dx,dy]=DIRS[d]; const nx=this.tx+dx, ny=this.ty+dy;
     const foe=this.foes.find(f=>f.x===nx&&f.y===ny); if(foe){ this.fight(foe); return; }
     if(this.blocked(nx,ny,'player')){ return; }
-    this.trail.unshift({x:this.tx,y:this.ty,dir:d}); if(this.trail.length>4) this.trail.pop();
+    this.trail.unshift({x:this.tx,y:this.ty,dir:d}); if(this.trail.length>this.follow.length+1) this.trail.pop();
     this.mx=dx; this.my=dy; this.moving=TS; this.step++;
   }
   advance(){
     const sp=In.down('b')?2:1; const n=Math.min(this.moving,sp*2);
     this.moving-=n; this.offx=(this.offx||0)+this.mx*n; this.offy=(this.offy||0)+this.my*n;
     if(this.moving<=0){ this.tx+=this.mx; this.ty+=this.my; this.offx=0; this.offy=0; this.mx=this.my=0; this.moving=0; this.arrive(); }
+    this.placeFollowers(); // stessi passi del protagonista, nello stesso fotogramma
   }
   async arrive(){
     const M=this.map;
@@ -87,15 +88,22 @@ class Field{
       if(n.wander && !this.busy && FC.top()===this){ if(--n.tw<=0){ n.tw=FC.rnd(90,240); const d=FC.pick(['up','down','left','right']); const [dx,dy]=DIRS[d]; const cx=Math.round(n.fx/TS), cy=Math.round(n.fy/TS); const nx=cx+dx, ny=cy+dy;
         n.dir=d; if(Math.abs(nx-n.ox)<=n.wander&&Math.abs(ny-n.oy)<=n.wander&&!this.blocked(nx,ny,n)&&!(nx===this.tx&&ny===this.ty)&&!(this.moving&&nx===this.tx+this.mx&&ny===this.ty+this.my)){ this.moveNPCStep(n,d); } } }
     }
-    // seguaci
-    const P={x:this.tx*TS+(this.offx||0),y:this.ty*TS+(this.offy||0)};
-    this.follow.forEach((f,i)=>{ const tr=this.trail[i]; let tx,ty,dir; if(tr){ tx=tr.x*TS; ty=tr.y*TS; dir=tr.dir; } else { tx=P.x; ty=P.y; dir=this.dir; }
-      if(this.moving && tr){ const prog=(TS-this.moving)/TS; const nxt=i===0?{x:this.tx,y:this.ty}:this.trail[i-1]; tx=tr.x*TS+(nxt.x-tr.x)*TS*prog; ty=tr.y*TS+(nxt.y-tr.y)*TS*prog; dir=i===0?this.dir:(this.trail[i-1]||{}).dir||dir; }
+    this.placeFollowers();
+  }
+  placeFollowers(){ // seguaci
+    // trail[0] è la casella che il protagonista sta lasciando (o ha appena lasciato): il seguace i
+    // da fermo sta su trail[i]; durante un passo scivola da trail[i+1] a trail[i], in sincronia col protagonista
+    const prog=this.moving?(TS-this.moving)/TS:1;
+    this.follow.forEach((f,i)=>{ const to=this.trail[i]; let tx,ty,dir;
+      if(!to){ const prev=i?this.follow[i-1]:null; tx=prev?prev.fx:this.tx*TS; ty=prev?prev.fy:this.ty*TS; dir=prev?prev.dir:this.dir; }
+      else { const from=this.trail[i+1]; dir=from?from.dir:to.dir;
+        if(this.moving&&from){ tx=(from.x+(to.x-from.x)*prog)*TS; ty=(from.y+(to.y-from.y)*prog)*TS; }
+        else { tx=to.x*TS; ty=to.y*TS; } }
       f.fx=tx; f.fy=ty; f.dir=dir; });
   }
   moveNPCStep(n,d){ return new Promise(r=>{ const [dx,dy]=DIRS[d]; const cx=Math.round(n.fx/TS), cy=Math.round(n.fy/TS); n.dir=d; n.tx=cx+dx; n.ty=cy+dy; n.vx=dx; n.vy=dy; n.mv=TS; n.res=r; }); }
   async moveNPC(id,path){ const n=typeof id==='string'?this.npcs.find(x=>x.id===id):id; if(!n) return; for(const d of path.split(' ')){ if(!d) continue; if(d.startsWith('face')){ n.dir=d.slice(4).toLowerCase(); continue; } await this.moveNPCStep(n,d); } }
-  async movePlayer(path){ for(const d of path.split(' ')){ if(!d) continue; this.dir=d; const [dx,dy]=DIRS[d]; this.trail.unshift({x:this.tx,y:this.ty,dir:d}); if(this.trail.length>4) this.trail.pop(); this.mx=dx; this.my=dy; this.moving=TS; this.step++; while(this.moving) { this.advance(); await FC.nextFrame(); } } }
+  async movePlayer(path){ for(const d of path.split(' ')){ if(!d) continue; this.dir=d; const [dx,dy]=DIRS[d]; this.trail.unshift({x:this.tx,y:this.ty,dir:d}); if(this.trail.length>this.follow.length+1) this.trail.pop(); this.mx=dx; this.my=dy; this.moving=TS; this.step++; while(this.moving) { this.advance(); await FC.nextFrame(); } } }
   addNPC(n){ const o=Object.assign({},n,{fx:n.x*TS,fy:n.y*TS,dir:n.dir||'down',mv:0,tw:999,ox:n.x,oy:n.y}); this.npcs.push(o); return o; }
   removeNPC(id){ this.npcs=this.npcs.filter(n=>n.id!==id); }
   // ---------- disegno ----------
@@ -121,7 +129,7 @@ class Field{
     for(const p of this.props){ const img=FC.Tiles.prop(typeof p.p==='function'?p.p():p.p,(this.t>>(p.slow?5:4))); if(!img) continue; const bx=p.x*TS+(p.ox||0)+(img._ox||0), by=(p.y+1)*TS+(p.oy||0)+(img._oy||0); list.push({y:by-(p.flat?100:0)+(p.z||0)-(img._oy||0),fn:()=>C.drawImage(img,bx-cx,by-img.height-cy)}); }
     for(const n of this.npcs){ if(n.hidden) continue; list.push({y:n.fy+TS,fn:()=>this.drawActor(C,n,n.fx-cx,n.fy-cy)}); }
     for(const fo of this.foes){ const img=FC.Monsters.get(fo.spr||D.ENEMIES[fo.battle[0]].spr); list.push({y:fo.fy+TS,fn:()=>{ const s=Math.min(1,22/Math.max(img.width,img.height)); const w=img.width*s,h=img.height*s; const bob=Math.sin(this.t/10+fo.x)*1.5; C.drawImage(img,Math.round(fo.fx-cx+8-w/2),Math.round(fo.fy-cy+14-h+bob),Math.round(w),Math.round(h)); }}); }
-    this.follow.slice().reverse().forEach(fl=>list.push({y:fl.fy+TS-.5,fn:()=>{ const fr=FC.Chars.field(fl.look,fl.cls); const v=fr[fl.dir]; const moving=this.moving; const k=moving?(this.moving<8?((this.step%2)?1:Math.min(2,v.length-1)):0):0; C.drawImage(v[k],Math.round(fl.fx-cx-FC.Chars.OX),Math.round(fl.fy-cy-FC.Chars.OY)); }}));
+    this.follow.slice().reverse().forEach(fl=>list.push({y:fl.fy+TS-.5,fn:()=>{ const fr=FC.Chars.field(fl.look,fl.cls); const v=fr[fl.dir]; const walking=this.moving&&this.trail.length>this.follow.indexOf(fl)+1; const k=walking?(this.moving<8?(((this.step+this.follow.indexOf(fl)+1)%2)?1:Math.min(2,v.length-1)):0):0; C.drawImage(v[k],Math.round(fl.fx-cx-FC.Chars.OX),Math.round(fl.fy-cy-FC.Chars.OY)); }}));
     const px=this.tx*TS+(this.offx||0), py=this.ty*TS+(this.offy||0);
     if(!this.hidePlayer) list.push({y:py+TS+.1,fn:()=>{ const fr=FC.Chars.field(FC.look(),FC.G.cls); const v=fr[this.dir]; let k=0; if(this.moving){ const ph=this.moving<8?1:0; k=ph?(this.step%2?1:2):0; } C.drawImage(v[Math.min(k,v.length-1)],px-cx-FC.Chars.OX,py-cy-FC.Chars.OY); }});
     list.sort((a,b)=>a.y-b.y); for(const o of list) o.fn();
