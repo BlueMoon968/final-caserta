@@ -10,9 +10,9 @@ Stile: SNES, sul modello di Final Fantasy IV (1991). Pixel quadrati senza sfumat
 | `props/` | 17 oggetti che cambiano stato o coprono i personaggi | stesse misure dei vecchi | foglio guida con i vecchi oggetti al loro posto, ridisegnato in un colpo, ritagliato con `cutprops.py` + `defringe.py` |
 | `chars/hero*`, `luca_*` | eroi degli 11 amici (dalle loro foto) + Luca | mappa 3x4 da 32 px, battaglia 3x4 da 48 px | modello di silhouette 3x4, poi `native.py`: ritrova la griglia di pixel del disegno generato (passo e tagli sui bordi reali) e campiona un colore per pixel, senza ridimensionare; `hero05_f` ripulito anche con GPT Image a 10x e campionato con `gridclean.py` |
 | `chars/comp_*`, `chars/npc_*` | compagni e PNG | come sopra | fogli a coppie 6x4, divisi a metà |
-| `bg/` | fondali di battaglia (240x135) e titolo (480x270) | | guida = fondale attuale, stessa composizione |
+| `bg/` | fondali di battaglia (240x135), titolo, prologo (`dusk` tramonto, `dark` Dissestus sulla Reggia) ed epilogo (`epilogue`), tutti 480x270 | | guida = fondale attuale (per prologo ed epilogo: il titolo), stessa composizione; `pixelize.py` a 480x270, 64 colori |
 | `mini/` | mostri piccoli per la mappa | 22 px (nemici), boss alla misura di prima | riduzione a filtro box dei mostri di battaglia, contorno scuro |
-| `../bm/` | mostri e boss di battaglia | stesse misure dei vecchi | `sprite.py` |
+| `../bm/` | mostri e boss di battaglia | nemici circa 64 px, boss circa 90 px | ridisegnati da GPT Image alla risoluzione finale (64x64 o 92x92 pixel ingranditi, pochi colori, contorno), poi `native.py` sulla loro griglia |
 
 Le foto degli amici sono servite solo come riferimento per volti e capigliature: non sono nel repository.
 

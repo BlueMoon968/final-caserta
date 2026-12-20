@@ -58,7 +58,7 @@ FC.savePoint=savePoint;
 // ---------- compagni: reclutamento ----------
 function compNPC(id,x,y,dir,recruitFn,idleLine){
   const c=D.COMPANIONS[id];
-  return {id:'comp_'+id,compId:id,x,y,dir:dir||'down',look:Object.assign({weapon:c.weapon},c.look),cls:c.cls,cond:()=>!G().party.includes(id),
+  return {id:'comp_'+id,compId:id,x,y,dir:dir||'down',look:Object.assign({weapon:c.weapon},c.look,{comp:id}),cls:c.cls,cond:()=>!G().party.includes(id),
     talk:async(f,n)=>{
       if(!G().candidates.includes(id)){ await say(c.name,idleLine); return; }
       if(G().flags.partyLocked){ await say(c.name,'Buona fortuna nella Reggia!'); return; }

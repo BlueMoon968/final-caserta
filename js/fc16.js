@@ -72,7 +72,7 @@ F16.load=async function(){
     for(const k of HEROES.concat(COMPS.map(c=>'comp_'+c))) for(const s of ['_f','_b']) jobs.push(ld(BASE+'chars/'+k+s+'.png').then(i=>{ if(i) F16.chars[k+s]=i; }));
     for(const n of NPCS) jobs.push(ld(BASE+'chars/npc_'+n+'_f.png').then(i=>{ if(i) F16.chars['npc_'+n+'_f']=i; }));
     for(const n of MINI) jobs.push(ld(BASE+'mini/'+n+'.png').then(i=>{ if(i) F16.mini[n]=i; }));
-    for(const b of ['town','gate','forest','palace','throne','title']) jobs.push(ld(BASE+'bg/'+b+'.png').then(i=>{ if(i) F16.bg[b]=i; }));
+    for(const b of ['town','gate','forest','palace','throne','title','dusk','dark','epilogue']) jobs.push(ld(BASE+'bg/'+b+'.png').then(i=>{ if(i) F16.bg[b]=i; }));
     await Promise.all(jobs);
     install();
     F16.ready=true;
@@ -93,7 +93,7 @@ function install(){
   // mostri sulla mappa
   if(FC.Monsters){ const og=FC.Monsters.get.bind(FC.Monsters); FC.Monsters.get=id=>F16.mini[id]||og(id); }
   // fondali di battaglia e titolo
-  if(FC.Wide){ const ob=FC.Wide.battle, ot=FC.Wide.title; FC.Wide.battle=k=>F16.bg[k]||ob(k); FC.Wide.title=()=>F16.bg.title||ot(); }
+  if(FC.Wide){ const ob=FC.Wide.battle, ot=FC.Wide.title; FC.Wide.battle=k=>F16.bg[k]||ob(k); FC.Wide.title=()=>F16.bg.title||ot(); const od=FC.Wide.dusk; FC.Wide.dusk=()=>F16.bg.dusk||od(); }
   // mappe
   const P=FC.Field.prototype, oldLoad=P.load;
   P.load=async function(id,x,y,dir){

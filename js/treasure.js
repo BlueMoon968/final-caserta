@@ -94,8 +94,10 @@ FC.showReward=(res,view)=>{ FC.replace(new Reward(res,view)); };
 const EPI=['Casertan fu finalmente liberata dalla maledizione.','Il Cristallo tornò a splendere','e il regno ritrovò la speranza.','','Quanto al disavanzo finanziario...','se ne parlerà l\'anno prossimo.'];
 class Epilogue{ constructor(){ this.t=0; } enter(){ FC.Audio.play('xmas'); }
   update(){ this.t++; if(this.t>EPI.length*60+180 && (In.hit('a')||In.hit('b'))) FC.replace(new FC.Credits(true,()=>FC.replace(new AfterEnd()))); }
-  draw(c){ const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#081838'); g.addColorStop(1,'#284880'); c.fillStyle=g; c.fillRect(-FC.LX,-FC.LY,FC.W,FC.H);
-    const tree=FC.Tiles.prop('bigTreeOn',this.t>>4); c.drawImage(tree,96,118); for(let i=0;i<4;i++){ const lm=FC.Tiles.prop('luminarie',this.t>>4); c.drawImage(lm,i*64,10); }
+  draw(c){ const ep=FC.F16&&FC.F16.bg.epilogue;
+    if(ep){ c.drawImage(ep,-FC.LX,-FC.LY); const k=Math.min(1,this.t/60); c.fillStyle=`rgba(4,8,30,${.55*k})`; c.fillRect(-FC.LX,24,FC.W,EPI.length*12+16); if(this.t>EPI.length*60+60){ c.fillRect(-FC.LX,106,FC.W,18); c.fillRect(-FC.LX,206,FC.W,18); } }
+    else { const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#081838'); g.addColorStop(1,'#284880'); c.fillStyle=g; c.fillRect(-FC.LX,-FC.LY,FC.W,FC.H);
+    const tree=FC.Tiles.prop('bigTreeOn',this.t>>4); c.drawImage(tree,96,118); for(let i=0;i<4;i++){ const lm=FC.Tiles.prop('luminarie',this.t>>4); c.drawImage(lm,i*64,10); } }
     EPI.forEach((l,i)=>{ if(this.t>i*60){ c.globalAlpha=Math.min(1,(this.t-i*60)/40); Font.drawC(c,l,128,32+i*12,'w'); c.globalAlpha=1; } });
     if(this.t>EPI.length*60+60){ const s='Buon Natale, '+FC.G.name+'.'; Font.drawC(c,s,128,112,'y'); Font.drawC(c,'Un gioco di Luca.',128,212,'p'); } } }
 class AfterEnd{ constructor(){ this.t=0; this.i=0; }
@@ -104,4 +106,5 @@ class AfterEnd{ constructor(){ this.t=0; this.i=0; }
   draw(c){ c.fillStyle='#101030'; c.fillRect(-FC.LX,-FC.LY,FC.W,FC.H); FC.drawMoon(c,124,60); Font.drawC(c,'FINE',128,80,'y');
     ['Mostra la mia ricompensa','Torna al titolo'].forEach((o,i)=>Font.draw(c,o,80,130+i*14,'w')); FC.drawHand(c,66,130+this.i*14); } }
 [Reward,Epilogue,AfterEnd].forEach(K=>K.prototype.legacy=true);
+FC.Epilogue=Epilogue; // per le prove
 })();

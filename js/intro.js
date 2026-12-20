@@ -66,7 +66,9 @@ class Prologue{ constructor(){ this.t=0; this.i=0; this.pt=0; this.snow=[]; } en
     c.save(); c.translate(-FC.LX,-FC.LY);
     c.fillStyle='#000'; c.fillRect(0,0,WW,HH);
     const pan=Math.round(t*.06);
-    if(P.bg==='dusk'||P.bg==='night'||P.bg==='dark'){ const im=P.bg==='dusk'?FC.Wide.dusk():FC.Wide.title(); if(im){ c.drawImage(im,-8+pan*(P.bg==='night'?-1:1)*.5,0,WW+16,HH); }
+    const dk=P.bg==='dark'&&FC.F16&&FC.F16.bg.dark; // illustrazione dipinta: Dissestus incombe sulla Reggia
+    if(dk){ c.drawImage(dk,-8+pan*.5,0,WW+16,HH); }
+    else if(P.bg==='dusk'||P.bg==='night'||P.bg==='dark'){ const im=P.bg==='dusk'?FC.Wide.dusk():FC.Wide.title(); if(im){ c.drawImage(im,-8+pan*(P.bg==='night'?-1:1)*.5,0,WW+16,HH); }
       if(P.bg==='dark'){ c.fillStyle='rgba(40,0,60,.55)'; c.fillRect(0,0,WW,HH);
         // Dissestus: un'ombra enorme che sale dietro la Reggia, con due occhi rossi
         const ds=FC.BM&&FC.BM.img.dissestus; if(ds){ const a=Math.min(1,t/90), sc=2.2, w=ds.width*sc, h=ds.height*sc, top=Math.round(118-h*.62+Math.max(0,60-t*.5));
